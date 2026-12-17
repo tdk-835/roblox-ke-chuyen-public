@@ -103,10 +103,17 @@ blender -b --factory-startup --python-exit-code 1 -P blender/quay_tap3.py -- --k
 blender -b --factory-startup --python-exit-code 1 -P blender/quay_tap3.py -- --do-nguoi
 python ../roblox-ke-chuyen/cong-cu/do_nguoi_khung.py tong render/quay/nguoi.json --dao-cu <góc cận biển/đạo cụ>
 ```
-- `--soi`: xuyên và che. `--giai` tự dời chỗ đứng, ghi `render/quay/dich.json`.
+- `--soi`: xuyên, che và chạm sàn (dòng `@@SAN`: người/vật lơ lửng hoặc chìm >2 cm). `--giai` tự dời chỗ đứng, ghi `render/quay/dich.json`; dời xong chạy lại `--soi` để soát chạm sàn. Góc nào báo `@@SAN` thì chạy lại riêng góc đó (`--soi --chi <góc>`) để xác nhận trước khi sửa.
 - `--khung-mat`: đầu tràn mép, mặt chạm dải phụ đề.
 - `--do-nguoi`: người trong khung, ra `nguoi.json`.
 - Chưa 0 lỗi (hoặc chưa ghi rõ lỗi chấp nhận) thì chưa render. Ý nghĩa từng cờ ở `HUONG-DAN-BO-MAY.md` mục "Chạy".
+- **Soát cuối** trước khi gửi người dùng hay render 1080:
+```
+python ../roblox-ke-chuyen/cong-cu/soat_cuoi.py anh <bản 360p.mp4> --lich render/quay/lich.json --ra soat/
+python ../roblox-ke-chuyen/cong-cu/soat_cuoi.py bang --lich render/quay/lich.json --ra soat/bang-soat.md
+python ../roblox-ke-chuyen/cong-cu/soat_cuoi.py kiem soat/bang-soat.md
+```
+  Xem từng trang ảnh, điền từng ô. `kiem` phải ra ĐẠT mới gửi.
 
 ## 8. Render, ghép, đo
 

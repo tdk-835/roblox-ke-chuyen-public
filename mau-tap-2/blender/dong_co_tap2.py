@@ -1028,7 +1028,7 @@ def quay():
         KM = "--khung-mat" in argv
         if SOI or KM:
             sys.path.insert(0, CONG_CU)
-            import soi_xuyen, soi_khung_mat
+            import soi_xuyen, soi_khung_mat, soi_cham_san
             roots = [r for r in NHAN_VAT if not r.hide_render]
             for k in (0.15, 0.5, 0.85):
                 dat_khung(f0 + int(k * (f1 - f0)))
@@ -1047,6 +1047,14 @@ def quay():
                 kq = soi_xuyen.soi([r for r in roots if not r.hide_render], cam=CAM,
                                    bo_qua=tuple(g.get("bo_qua", ())) + ("Khoi", "Lua", "HoiAm"))
                 for o in an_tam: o.hide_viewport = False
+                # chạm sàn (bài học tập 5): người/vật lơ lửng hoặc chìm >2 cm. Góc khai "bay" = ngoại lệ cố ý
+                # (đang nhảy, rơi, treo); "dao_cu" = tên gốc đạo cụ cần soi thêm; "moi_vat" = soi mọi vật gốc trong khung
+                dc_ = [o for o in sc.objects if o.parent is None and any(o.name.startswith(t) for t in g.get("dao_cu", ()))]
+                ks = soi_cham_san.soi(roots, dao_cu=dc_, cam=CAM, moi_vat=bool(g.get("moi_vat")),
+                                      bo_qua=("Khoi", "Lua", "HoiAm"),   # KHÔNG dùng bo_qua của góc: có mái/sàn đang đỡ người
+                                      ngoai_le=tuple(g.get("bay", ())))
+                if ks["lo_lung"] or ks["chim"]:
+                    print(f"@@SAN {gid} {k:.2f} {json.dumps(ks, ensure_ascii=False)}", flush=True)
                 cn = [x for x in kq["xuyen"] if _chap(x[0], x[1], chap)]
                 kq["xuyen"] = [x for x in kq["xuyen"] if not _chap(x[0], x[1], chap)]
                 if cn: print(f"@@CHAPNHAN {gid} {k:.2f} {len(cn)}", flush=True)

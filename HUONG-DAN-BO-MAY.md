@@ -52,7 +52,7 @@ Chỗ nào ghi "chưa rõ" là chưa kiểm chứng được trong code.
 
 Công cụ đo nằm NGOÀI thư mục tập: `roblox-ke-chuyen/cong-cu/` (cùng cấp với `tap-2/`).
 Bộ máy tìm nó ở `CONG_CU = TAP/../roblox-ke-chuyen/cong-cu` (`dong_co_tap2.py:675`).
-Các file cần: `soi_xuyen.py`, `soi_khung_mat.py`, `do_nguoi_khung.py`.
+Các file cần: `soi_xuyen.py`, `soi_cham_san.py`, `soi_khung_mat.py`, `do_nguoi_khung.py`.
 
 ### 1.2 Đồ thị gọi
 
@@ -752,6 +752,9 @@ Khoá trong dict trả về:
 | `chap_nhan` | cặp chạm cố ý, bỏ qua khi soi |
 | `bo_qua` | tên vật bỏ qua khi soi (luôn cộng thêm "Khoi", "Lua", "HoiAm") |
 | `co_dinh` | người không tự dịch chỗ khi `--giai` |
+| `bay` | tên người/vật cố ý không chạm đất ở góc này (đang nhảy, rơi, bay, treo), bộ soi chạm sàn bỏ qua |
+| `dao_cu` | tiền tố tên object gốc đạo cụ cần soi chạm sàn |
+| `moi_vat` | `True`: soi chạm sàn mọi vật gốc trong khung (dò lần đầu, vật treo sẽ báo) |
 | `u_anh` | thời điểm chụp `--anh` và đo phơi sáng (tập 2 chưa dùng) |
 | `sau` | hàm chạy sau góc (tập 2 chưa dùng) |
 
@@ -903,7 +906,7 @@ Kết thúc in `@@XONG` (`dong_co_tap2.py:1108`).
 
 1. `--liet-ke`: đủ góc mỗi câu, nhịp cắt hợp lý.
 2. `--thu`: không góc nào `@@LOI`.
-3. `--soi`: không xuyên người/tường, không bị che. Chạm cố ý thì ghi `chap_nhan`.
+3. `--soi`: không xuyên người/tường, không bị che, không ai lơ lửng hay chìm (`@@SAN`). Chạm cố ý thì ghi `chap_nhan`; cố ý không chạm đất thì ghi `bay`.
 4. `--giai`: để máy tự dịch chỗ. Người chính ghi vào `co_dinh`.
 5. `--khung-mat`: không có `@@KM` (TRAN, CAT_MAT, PHU_DE).
 6. `--do-nguoi`, rồi chấm điểm:

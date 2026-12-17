@@ -29,6 +29,7 @@ Mỗi cảnh mẫu gửi anh phải đạt TẤT CẢ các điểm sau. Thiếu 
   - Dấu phụ: má hồng, giọt mồ hôi, nước mắt, dấu giận, vạch đỏ ngượng.
   - Kiểm: render bảng mặt cỡ điện thoại, đưa Fable 5.2 đoán mù từng mặt; mặt nào đoán sai thì vẽ lại. Bộ v2 tập 4: 21/24 đúng lượt đầu, sửa "quyết tâm" (bị đọc thành giận) cho khác hẳn. Mặt "thường" đọc thành "cười" là chấp nhận (mặt Roblox mặc định là cười).
   - Khi nói: miệng mấp máy theo giọng, chớp mắt 3–5 s một lần, đầu nghiêng hoặc gật nhẹ.
+- Tập 5 (17–18/12/2026), bản 1080 đã qua hết công cụ đo: "có nhiều người và vật bị lơ lửng", "m đéo dùng quy trình check soát à". Bốn khung anh gửi: Na cúi người chân lún 27 cm như cụt chân; chú Tâm chân lún 16 cm vào sàn thuyền, thân như tách khỏi chân; Kay hét đầu nghiêng ngửa lộ khe cổ; Na ngập tới đầu mà Kay chỉ ngập mắt cá, như đứng trên mặt nước. Còn gửi khi chuyển động mới 6/8. Luật: `soi_cham_san.py` + bước soát cuối `soat_cuoi.py` (SKILL.md).
 - Tập 2 "Nhà cao người thấp" (17/12/2026), sau khi anh đã duyệt hình:
   - "Câu nói ý": anh hỏi câu mở nói gì vì không nghe rõ lời; píu/vút/bụp to gần bằng giọng (chỉ nhỏ hơn 1–4 dB). Luật: tiếng động nhường giọng ≥8 dB (SKILL.md mục "Âm thanh").
   - "Check lại nhạc nền của kênh mẫu đi sao a thấy nhạc to hơn của a mà", "Nhạc nền của kênh mẫu to hơn a": nhạc mình dưới giọng 18 dB, kênh mẫu khoảng 12 dB. Luật: nhạc dưới giọng khoảng 12 dB, đo bằng `do_tieng.py nhac`.
@@ -160,7 +161,7 @@ Từ nay viết kịch bản theo chất này (rút từ 2 video 8,3 và 7,8 tri
 
 File này sống cùng dự án. Mỗi vòng duyệt là một dữ liệu gu mới:
 
-1. **Anh chê:** ghi lại nguyên văn anh chê + cảnh/bản nào + nguyên nhân cụ thể (tối? phẳng? nhân vật nhỏ? sai màu? mặt xấu?) vào mục "Ví dụ KHÔNG ĐẠT" ở trên. Sửa đúng điểm đó trước, không nâng cấp lan man.
+1. **Anh chê:** ghi lại nguyên văn anh chê + cảnh/bản nào + nguyên nhân cụ thể (tối? phẳng? nhân vật nhỏ? sai màu? mặt xấu?) vào mục "Ví dụ KHÔNG ĐẠT" ở trên. Sửa đúng điểm đó trước, không nâng cấp lan man. Lỗi đó lọt qua bước soát cuối thì thêm công cụ đo hoặc cột soát cho nó (`SKILL.md` mục "Soát cuối trước khi gửi anh").
 2. **Anh duyệt:** ghi lại bản đạt có đặc điểm gì (ánh sáng, màu, bố cục, chi tiết) vào mục "Ví dụ ĐẠT" làm chuẩn cho tập sau.
 3. **Anh sửa gu:** anh nói thích/không thích điều gì mới (nhân vật, màu, nhịp truyện...) thì cập nhật ngay vào mục tương ứng, ghi ngày.
 4. Trước mỗi tập mới, đọc lại file này + `HoSoNhanVat.md` rồi mới dựng. Đừng bắt anh chê lại lỗi cũ.
