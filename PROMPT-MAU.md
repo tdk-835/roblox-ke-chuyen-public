@@ -24,7 +24,7 @@ Anh chỉ cần copy từng khối, sửa chỗ trong ngoặc vuông nếu cần
 
 ## A5. Render full + kiểm tra
 
-> Dùng skill roblox-ke-chuyen. Đo thời gian render 1 khung 1080×1920 Eevee rồi báo anh ước tính tổng thời gian. Anh duyệt xong thì render full theo chunk từng cảnh ra chuỗi PNG, kiểm tra không cảnh nào tối/xấu, nhân vật không bị cắt khỏi khung dọc, tổng thời lượng khớp lời bình, chấm `cong-cu/do_chuyen_dong.py` đạt ≥7/8. Ghi đủ tài nguyên CC BY vào CREDITS.txt.
+> Dùng skill roblox-ke-chuyen. Đo thời gian render 1 khung 1080×1920 Eevee rồi báo anh ước tính tổng thời gian. Anh duyệt xong thì render full theo chunk từng cảnh ra chuỗi PNG, kiểm tra không cảnh nào tối/xấu, nhân vật không bị cắt khỏi khung dọc, tổng thời lượng khớp lời bình, chấm `cong-cu/do_chuyen_dong.py` đạt đủ 8/8. Ghi đủ tài nguyên CC BY vào CREDITS.txt.
 
 ---
 

@@ -6,7 +6,7 @@ Cách chạy:
     python do_chuyen_dong.py video.mp4 --json     # in số thô (JSON)
 
 Chuẩn đạt: SKILL.md mục "Chuyển động camera và nhân vật" và hàng "Cắt và chuyển động" trong
-bảng tiêu chí. Cần ≥7/8 mục ĐẠT trước khi gửi anh. Cần ffmpeg trong PATH và numpy.
+bảng tiêu chí. Cần đủ 8/8 mục ĐẠT trước khi gửi anh (anh chốt 17/12/2026, trước là 7/8). Cần ffmpeg trong PATH và numpy.
 
 Cách đo (giống hệt bản JS đã dùng để đo video của kênh mẫu trên trình duyệt):
 - Lấy 10 khung/giây, thu về ảnh xám 72x128, làm mờ nhẹ.
@@ -268,9 +268,10 @@ def main():
     for n, v, ok, ro in ds:
         dat += bool(ok(v))
         print(f'  {"ĐẠT     " if ok(v) else "CHƯA ĐẠT"}  {n}: {v:.1f}   (Kênh mẫu: {ro})')
-    print(f'  => {dat}/{len(ds)} mục đạt')
+    print(f'  => {dat}/{len(ds)} mục đạt: ' + ('ĐẠT CHUẨN' if dat == len(ds) else f'CHƯA ĐẠT CHUẨN (cần {len(ds)}/{len(ds)}), không gửi anh'))
+    return dat == len(ds)
 
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    main()
+    sys.exit(0 if main() in (True, None) else 1)

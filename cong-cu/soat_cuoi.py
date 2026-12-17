@@ -2,7 +2,7 @@
 "a muốn bản e gửi a ko đc có lỗi").
 
 Tập 5 qua hết các công cụ đo mà anh vẫn bắt lỗi: người, vật lơ lửng; chân lún như cụt chân; thân tách
-khỏi chân; đầu nghiêng lộ khe cổ; người đứng trên mặt nước; gửi khi chuyển động mới 6/8. Công cụ đo chỉ bắt
+khỏi chân; đầu nghiêng lộ khe cổ; người đứng trên mặt nước; gửi khi chuyển động mới 6/8 (chuẩn nay là 8/8). Công cụ đo chỉ bắt
 được lỗi đã có công cụ, nên bước này buộc xem TỪNG GÓC ở cỡ điện thoại theo danh sách MỌI lỗi anh từng bắt
 (SKILL.md mục "Soát cuối trước khi gửi anh"), ghi kết quả vào bảng, và chặn gửi khi bảng còn ô trống hay lỗi.
 
@@ -20,6 +20,7 @@ Ba bước:
   3) Kiểm bảng, chỉ gửi anh khi ĐẠT:
        python soat_cuoi.py kiem soat/bang-soat.md
      CHƯA ĐẠT khi còn ô trống, ô "x", hoặc mục cả video chưa đánh dấu [x]. In tóm tắt để gửi anh kèm ảnh.
+     Mục SO_NGUOI, SO_CHIACANH, SO_CHUYENDONG phải ghi điểm N/N đủ (vd "8/8"); ghi "7/8" hay không ghi số là CHƯA ĐẠT.
 
 Thêm lỗi mới: anh bắt được lỗi nào mà bảng không có cột/mục cho nó thì thêm vào LOI_GOC hoặc LOI_VIDEO
 dưới đây (kèm ngày, tập, lời anh) và vào SKILL.md, rồi soát lại cả tập theo cột mới.
@@ -34,7 +35,8 @@ LOI_GOC = [
     ("CHE", "che", "người đang nói/làm việc chính bị người khác, cột, mái che; tay che mặt (Cây Cầu, tập 4)"),
     ("MAT", "mặt", "mặt quá nhỏ hoặc bị che, mặt phẳng không đọc được cảm xúc, mặt không hợp lời (tập 4, 17/12)"),
     ("KHUNG", "khung", "đầu tràn mép, mép cắt ngang mắt/miệng, phụ đề đè lên mặt (Cây Cầu)"),
-    ("THAN", "thân", "đầu tách thân, khe cổ lộ khi nghiêng/ngửa, thân tách khỏi chân, bộ phận rời, mất tay/chân (tập 5)"),
+    ("THAN", "thân", "đầu rời thân, khe cổ lộ khi nghiêng/ngửa/cúi, thân tách khỏi chân, bộ phận rời, mất tay/chân "
+                     "(tập 5: lọt cả bảng soát 17/12 -> đo thêm bằng soi_dau_than.py)"),
     ("TUTHE", "tư thế", "tư thế cứng/kỳ cục, đứng thẳng tay buông, chuyển động lố (nhảy, xoay vòng, vẫy), "
                         "đồ của tư thế ngồi đi theo người đang đi ('sao đi lại có ghế')"),
     ("MAY", "máy", "máy quay chui vào đá/tường/đồ/khói, vật sát ống kính nhòe thành cục (tập 4, tập 5)"),
@@ -48,10 +50,12 @@ LOI_GOC = [
 LOI_VIDEO = [
     ("SO_XUYEN", "soi_xuyen 0 lỗi (hoặc ghi chấp nhận)", "--soi / soi_xuyen.py"),
     ("SO_SAN", "soi_cham_san 0 lỗi LO_LUNG/CHIM (hoặc khai bay)", "--soi / soi_cham_san.py"),
+    ("SO_DAU", "soi_dau_than 0 lỗi đầu rời thân (khe cổ ≤1,2 cm) ở 15/50/85% mọi góc, SAU lớp cử động (lọt ở tập 5, 17/12)",
+     "--soi / soi_dau_than.py"),
     ("SO_KHUNGMAT", "soi_khung_mat 0 lỗi", "--khung-mat / soi_khung_mat.py"),
     ("SO_NGUOI", "do_nguoi_khung 4/4 ĐẠT", "do_nguoi_khung.py tong"),
     ("SO_CHIACANH", "soat_chia_canh 9/9 ĐẠT", "soat_chia_canh.py"),
-    ("SO_CHUYENDONG", "do_chuyen_dong ≥7/8 ĐẠT (chưa đạt thì KHÔNG gửi, tập 5 gửi khi 6/8)", "do_chuyen_dong.py"),
+    ("SO_CHUYENDONG", "do_chuyen_dong đủ 8/8 ĐẠT (chưa đủ thì KHÔNG gửi; tập 5 gửi khi 6/8)", "do_chuyen_dong.py"),
     ("SO_ANHMAU", "do_anh_mau --theo-giay: sáng, bão hòa, giây tối đạt", "do_anh_mau.py"),
     ("SO_BOICANH", "do_boi_canh: tương phản ≥0,20, chi tiết ≥0,21", "do_boi_canh.py"),
     ("SO_PHUDE", "phu_de_cum kiem đạt", "phu_de_cum.py kiem"),
@@ -61,6 +65,22 @@ LOI_VIDEO = [
     ("NHANVAT", "checklist nhất quán nhân vật cuối HoSoNhanVat.md + contact sheet", "HoSoNhanVat.md"),
     ("FPS", "xuất đúng fps lúc render, 1080×1920 (bản xem 720p riêng)", "ffprobe"),
 ]
+
+# mục phải ghi điểm dạng N/N ở "— kết quả:" và phải đủ điểm (anh chốt chuyển động 8/8 ngày 17/12/2026).
+# Đánh [x] mà ghi "7/8" hay không ghi số thì kiem vẫn chặn.
+CAN_DU = ("SO_NGUOI", "SO_CHIACANH", "SO_CHUYENDONG")
+
+
+def _thieu_diem(m, kq):
+    """Trả về lý do nếu mục m cần đủ điểm mà kết quả chưa đủ, None nếu ổn."""
+    if m not in CAN_DU:
+        return None
+    ps = [(int(x), int(y)) for x, y in re.findall(r"(\d+)\s*/\s*(\d+)", kq)]
+    if not ps:
+        return f"chưa ghi điểm dạng N/N (đang ghi '{kq}')"
+    thieu = [f"{x}/{y}" for x, y in ps if x != y]
+    return f"mới {', '.join(thieu)}, cần đủ điểm" if thieu else None
+
 
 TRANG = 6        # góc mỗi trang ảnh soát
 W, H = 240, 427  # cỡ mỗi khung (điện thoại nhìn cả trang)
@@ -185,6 +205,11 @@ def kiem(p):
             elif v.lower() != "ok":
                 loi.append(f"{g}/{m}: ô không hợp lệ '{v}'")
     chua = [m for m, _, _ in LOI_VIDEO if not vid.get(m, (False, ""))[0]]
+    for m, _, _ in LOI_VIDEO:
+        da, kq = vid.get(m, (False, ""))
+        ly_do = _thieu_diem(m, kq) if da else None
+        if ly_do:
+            loi.append(f"{m}: {ly_do}")
     print(f"@@SOAT {len(goc)} góc × {len(LOI_GOC)} cột: {len(trong)} ô trống, {len(loi)} lỗi, {len(cn)} chấp nhận; "
           f"cả video {len(LOI_VIDEO) - len(chua)}/{len(LOI_VIDEO)} mục", flush=True)
     for x in loi[:40]:
@@ -215,7 +240,7 @@ def _tu_thu():
     s = s.replace("| 01a | " + " | ".join([""] * len(LOI_GOC)) + " |", "| 01a | " + " | ".join(["ok"] * len(LOI_GOC)) + " |")
     s = s.replace("| 01b | " + " | ".join([""] * len(LOI_GOC)) + " |",
                   "| 01b | x Na lún 27 cm | " + " | ".join(["ok"] * (len(LOI_GOC) - 1)) + " |")
-    s = s.replace("- [ ]", "- [x]").replace("— kết quả:\n", "— kết quả: 7/8\n")
+    s = s.replace("- [ ]", "- [x]").replace("— kết quả:\n", "— kết quả: 8/8\n")
     open(b, "w", encoding="utf-8").write(s)
     lap_bang(lich, b)                                        # chạy lại giữ ô đã điền
     assert "x Na lún 27 cm" in open(b, encoding="utf-8").read()
@@ -223,7 +248,14 @@ def _tu_thu():
     s = open(b, encoding="utf-8").read().replace("x Na lún 27 cm", "ok")
     open(b, "w", encoding="utf-8").write(s)
     assert kiem(b)
-    assert _doc_bang(b)[1]["SO_TIENG"][1] == "7/8"
+    assert _doc_bang(b)[1]["SO_TIENG"][1] == "8/8"
+    # đánh [x] mà chuyển động mới 7/8 (hoặc không ghi số) -> phải chặn
+    for xau in ("7/8", "đạt", "6/8 rồi 8/8"):
+        t = re.sub(r"(\*\*SO_CHUYENDONG\*\*.*— kết quả:).*", lambda k: k.group(1) + " " + xau, s)
+        open(b, "w", encoding="utf-8").write(t)
+        assert not kiem(b), xau
+    open(b, "w", encoding="utf-8").write(s)
+    assert kiem(b)
     print("@@TU_THU OK", flush=True)
 
 

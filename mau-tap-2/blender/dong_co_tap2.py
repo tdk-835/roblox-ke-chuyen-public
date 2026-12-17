@@ -1028,7 +1028,7 @@ def quay():
         KM = "--khung-mat" in argv
         if SOI or KM:
             sys.path.insert(0, CONG_CU)
-            import soi_xuyen, soi_khung_mat, soi_cham_san
+            import soi_xuyen, soi_khung_mat, soi_cham_san, soi_dau_than
             roots = [r for r in NHAN_VAT if not r.hide_render]
             for k in (0.15, 0.5, 0.85):
                 dat_khung(f0 + int(k * (f1 - f0)))
@@ -1055,6 +1055,10 @@ def quay():
                                       ngoai_le=tuple(g.get("bay", ())))
                 if ks["lo_lung"] or ks["chim"]:
                     print(f"@@SAN {gid} {k:.2f} {json.dumps(ks, ensure_ascii=False)}", flush=True)
+                # đầu rời thân (bài học tập 5): khe cổ–đầu, cổ–thân >1,2 cm sau khi áp tư thế + cử động
+                kd = soi_dau_than.soi(roots, cam=CAM)
+                if kd["roi"]:
+                    print(f"@@DAU {gid} {k:.2f} {json.dumps(kd, ensure_ascii=False)}", flush=True)
                 cn = [x for x in kq["xuyen"] if _chap(x[0], x[1], chap)]
                 kq["xuyen"] = [x for x in kq["xuyen"] if not _chap(x[0], x[1], chap)]
                 if cn: print(f"@@CHAPNHAN {gid} {k:.2f} {len(cn)}", flush=True)

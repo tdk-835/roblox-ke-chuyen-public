@@ -103,7 +103,7 @@ blender -b --factory-startup --python-exit-code 1 -P blender/quay_tap3.py -- --k
 blender -b --factory-startup --python-exit-code 1 -P blender/quay_tap3.py -- --do-nguoi
 python ../roblox-ke-chuyen/cong-cu/do_nguoi_khung.py tong render/quay/nguoi.json --dao-cu <góc cận biển/đạo cụ>
 ```
-- `--soi`: xuyên, che và chạm sàn (dòng `@@SAN`: người/vật lơ lửng hoặc chìm >2 cm). `--giai` tự dời chỗ đứng, ghi `render/quay/dich.json`; dời xong chạy lại `--soi` để soát chạm sàn. Góc nào báo `@@SAN` thì chạy lại riêng góc đó (`--soi --chi <góc>`) để xác nhận trước khi sửa.
+- `--soi`: xuyên, che, chạm sàn (dòng `@@SAN`: người/vật lơ lửng hoặc chìm >2 cm) và đầu rời thân (dòng `@@DAU`: khe cổ >1,2 cm). `--giai` tự dời chỗ đứng, ghi `render/quay/dich.json`; dời xong chạy lại `--soi` để soát chạm sàn. Góc nào báo `@@SAN` thì chạy lại riêng góc đó (`--soi --chi <góc>`) để xác nhận trước khi sửa.
 - `--khung-mat`: đầu tràn mép, mặt chạm dải phụ đề.
 - `--do-nguoi`: người trong khung, ra `nguoi.json`.
 - Chưa 0 lỗi (hoặc chưa ghi rõ lỗi chấp nhận) thì chưa render. Ý nghĩa từng cờ ở `HUONG-DAN-BO-MAY.md` mục "Chạy".
@@ -125,7 +125,7 @@ python ../roblox-ke-chuyen/cong-cu/do_anh_mau.py --dem render/<ten-tap>.mp4 --th
 ffmpeg -i render/<ten-tap>.mp4 -vf scale=720:1280 -c:v libx264 -preset slow -b:v 1250k -maxrate 1600k -bufsize 3000k -c:a aac -b:a 96k -movflags +faststart render/<ten-tap>-dien-thoai.mp4
 ```
 - Ghép xuất đúng 24 fps, đốt phụ đề `.ass` một lần, hạ bão hòa bằng `eq=saturation` trước bộ lọc phụ đề nếu trung vị cao hơn 0,47.
-- `do_chuyen_dong` cần ≥7/8 ĐẠT. Độ tối cả tập theo SKILL.md.
+- `do_chuyen_dong` cần đủ 8/8 ĐẠT (dòng cuối `=> ĐẠT CHUẨN`). Độ tối cả tập theo SKILL.md.
 - Bản 720p để người dùng xem trên điện thoại.
 - Đăng: người dùng tự đăng (YouTube riêng tư, TikTok "Only you", Facebook bản nháp). Không đăng qua API.
 

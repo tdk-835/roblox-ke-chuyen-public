@@ -162,8 +162,8 @@ Luật:
 2. **Giọng**: tạo giọng, bóp khoảng lặng, đo bằng `cong-cu/do_giong.py` cho tới khi đạt; lấy mốc từng chữ và từng câu từ file giọng.
 3. **Chia cảnh** theo mốc giọng: mỗi câu 2–3 góc máy 1–2 giây, **30–42 lần cắt mỗi phút** (tập 2:10–2:40 khoảng 80–100 góc). Mỗi góc ghi rõ 2 động tác máy và thứ gì đang chuyển động trong khung (mục "Chuyển động camera và nhân vật"). Lên danh sách 10–15 nơi theo lời bình, vật mang chữ cho từng luật và góc cận cho từng đạo cụ chính (mục "Bối cảnh kiểu game Roblox"). Mỗi góc ghi **ai to nhất trong khung**; góc không người chỉ khi là cận biển, cận đạo cụ hoặc cố ý (mục "Người trong khung kiểu kênh mẫu"). Bảng chia cảnh có thêm cột mặt, dấu, hành động, tư thế, cỡ; chấm bằng `cong-cu/soat_chia_canh.py` (mục "Mặt cực, vai phụ và hành động kiểu kênh mẫu").
 4. **Dựng set + ánh sáng** (ban ngày là mặc định, kiểu game Roblox); đo khung mẫu bằng `cong-cu/do_anh_mau.py` (sáng, màu) và `cong-cu/do_boi_canh.py` (tương phản ≥0,20, chi tiết ≥0,21); render ảnh dàn nhân vật mới đứng cạnh Kay (mục "Nhân vật blocky"); dừng cho anh duyệt hình.
-5. **Dựng nhân vật + chuyển động** từng cảnh. Đặt chỗ đứng theo luật khoảng cách ở mục "Chống xuyên và che". **Trước khi render 1080**, soi toàn bộ góc bằng `cong-cu/soi_xuyen.py`, `cong-cu/soi_cham_san.py` (lơ lửng, chìm; mục "Chạm sàn") và `cong-cu/soi_khung_mat.py` (khung 15/50/85% mỗi góc, kể cả người phụ và đạo cụ), rồi **xem ảnh mẫu từng góc bằng mắt, nhìn riêng chân người và đáy vật**, đo người trong khung bằng `cong-cu/do_nguoi_khung.py` (cần 4/4 ĐẠT). Chưa 0 lỗi, hoặc chưa ghi rõ lỗi nào được chấp nhận, thì chưa render. Chạy **soát cuối** (mục "Soát cuối trước khi gửi anh") trên bản 360p cả tập, `soat_cuoi.py kiem` ra ĐẠT rồi mới dừng cho anh duyệt.
-6. **Render** (Blender) + phụ đề theo mốc từng chữ; render thử, sửa lỗi; chấm chuyển động và nhịp cắt bằng `cong-cu/do_chuyen_dong.py` (cần ≥7/8 ĐẠT); chấm độ tối cả tập bằng `cong-cu/do_anh_mau.py --dem video.mp4 --theo-giay`; chấm phụ đề bằng `cong-cu/phu_de_cum.py kiem`.
+5. **Dựng nhân vật + chuyển động** từng cảnh. Đặt chỗ đứng theo luật khoảng cách ở mục "Chống xuyên và che". **Trước khi render 1080**, soi toàn bộ góc bằng `cong-cu/soi_xuyen.py`, `cong-cu/soi_cham_san.py` (lơ lửng, chìm; mục "Chạm sàn"), `cong-cu/soi_dau_than.py` (đầu rời thân, khe cổ) và `cong-cu/soi_khung_mat.py` (khung 15/50/85% mỗi góc, kể cả người phụ và đạo cụ), rồi **xem ảnh mẫu từng góc bằng mắt, nhìn riêng chân người và đáy vật**, đo người trong khung bằng `cong-cu/do_nguoi_khung.py` (cần 4/4 ĐẠT). Chưa 0 lỗi, hoặc chưa ghi rõ lỗi nào được chấp nhận, thì chưa render. Chạy **soát cuối** (mục "Soát cuối trước khi gửi anh") trên bản 360p cả tập, `soat_cuoi.py kiem` ra ĐẠT rồi mới dừng cho anh duyệt.
+6. **Render** (Blender) + phụ đề theo mốc từng chữ; render thử, sửa lỗi; chấm chuyển động và nhịp cắt bằng `cong-cu/do_chuyen_dong.py` (cần **8/8** ĐẠT, anh chốt 17/12/2026); chấm độ tối cả tập bằng `cong-cu/do_anh_mau.py --dem video.mp4 --theo-giay`; chấm phụ đề bằng `cong-cu/phu_de_cum.py kiem`.
 7. **Ghép và xuất**: lời bình + nhạc + tiếng động trong CapCut, 1080×1920. Nhạc dưới giọng khoảng 12 dB, tiếng động nhường giọng (mục "Âm thanh"); đo bằng `cong-cu/do_tieng.py nhac` và `soat`. Bão hòa trung vị cả tập >0,47 thì hạ bằng `eq=saturation` lúc ghép (mục "Người trong khung kiểu kênh mẫu"). **Xuất đúng fps lúc render**: Blender render 24fps thì xuất 24fps. Render 24 mà xuất 30 thì hình bị giật nhịp.
 8. **Soát cuối bản ghép** (mục "Soát cuối trước khi gửi anh") trên bản 1080 đã ghép: `soat_cuoi.py kiem` ra ĐẠT mới gửi anh xem.
 9. **Đóng gói và đăng** theo bảng ở mục "Chuẩn đo được".
@@ -190,7 +190,7 @@ Anh hỏi "skill này có soát đc hết lỗi ko a muốn bản e gửi a ko �
 | CHE | Người đang nói hoặc làm việc chính bị che; tay che mặt | Cây Cầu, tập 4 |
 | MAT | Mặt quá nhỏ hoặc bị che, mặt phẳng không đọc được cảm xúc, mặt không hợp lời | Tập 4 (17/12) |
 | KHUNG | Đầu tràn mép, mép cắt mắt hoặc miệng, phụ đề đè mặt | Cây Cầu |
-| THAN | Đầu tách thân, khe cổ lộ khi nghiêng hoặc ngửa, thân tách khỏi chân, mất tay chân | Tập 5 |
+| THAN | Đầu rời thân, khe cổ lộ khi nghiêng, ngửa hoặc cúi, thân tách khỏi chân, mất tay chân. Đo kèm `soi_dau_than.py` | Tập 5 (lọt cả bảng soát 17/12) |
 | TUTHE | Tư thế cứng hoặc kỳ cục, đứng thẳng tay buông, chuyển động lố (nhảy, xoay vòng, vẫy), đồ của tư thế ngồi đi theo người đang đi | Bù nhìn, Cây Cầu, tập 4 |
 | MAY | Máy quay chui vào đá, tường, đồ, khói; vật sát ống kính nhòe thành cục | Tập 4, tập 5 |
 | CHU | Chữ hoặc biển bị vật đâm xuyên, bị che, sai chữ, không đọc được cỡ điện thoại; đồ của Kay không ghi tên Kay | Tập 2, 17/12 |
@@ -198,7 +198,7 @@ Anh hỏi "skill này có soát đc hết lỗi ko a muốn bản e gửi a ko �
 | LIENTUC | Đạo cụ, áo, tóc, mũ, chỗ đứng đổi vô lý giữa hai góc; người hoặc vật tự biến mất, tự hiện | Hồ sơ nhân vật |
 | SANG | Góc tối, bệt màu, nhân vật chìm vào nền, da đỏ gay | Cây Cầu, ảnh kênh |
 
-Phần cả video (cũng trong bảng): đủ số đo đạt ở bảng tiêu chí (chuyển động ≥7/8, chưa đạt thì **không gửi**), nghe hết bằng tai nghe (câu mở rõ chữ, nhạc không tắt, tiếng động không át lời), checklist nhân vật cuối `HoSoNhanVat.md`, đúng fps và cỡ.
+Phần cả video (cũng trong bảng): đủ số đo đạt ở bảng tiêu chí (chuyển động **8/8**, chưa đạt thì **không gửi**; `kiem` đọc điểm ghi sau "— kết quả:" ở SO_NGUOI, SO_CHIACANH, SO_CHUYENDONG, thiếu điểm như "7/8" hay không ghi số là CHƯA ĐẠT), nghe hết bằng tai nghe (câu mở rõ chữ, nhạc không tắt, tiếng động không át lời), checklist nhân vật cuối `HoSoNhanVat.md`, đúng fps và cỡ.
 
 **3. Lỗi lọt thì phải thêm cách bắt.** Anh bắt được lỗi nào mà bước soát cuối để lọt:
 - Trong cùng lượt sửa, thêm **công cụ đo** cho lỗi đó vào `cong-cu/` nếu đo được bằng số (như `soi_cham_san.py` sau tập 5), hoặc ít nhất thêm **cột hay mục mới** vào `LOI_GOC`/`LOI_VIDEO` trong `soat_cuoi.py` và vào bảng trên, ghi ngày, tập, lời anh.
@@ -257,11 +257,12 @@ Phần cả video (cũng trong bảng): đủ số đo đạt ở bảng tiêu c
 | Giọng | Lúc đang nói 5,4–5,9 chữ/giây; tính trên cả bài 4,9–5,1 chữ/giây; tỉ lệ có tiếng ≥0,85; khoảng lặng p90 ≤0,25 s; không lần nào ≥0,4 s, trừ tối đa 2 chỗ lặng kịch tính 0,8–1,5 s; chữ đầu bắt đầu ≤0,1 s. **Cách làm**: chỉnh tốc độ TTS cho đúng chữ/giây lúc nói (giọng Nam Minh khoảng +10–15%; giọng khác thì đo lại), rồi bóp mọi khoảng lặng >0,2 s về 0,12–0,18 s. Tăng tốc thêm không thay được việc bóp lặng. | `cong-cu/do_giong.py <file> --chu <số chữ>` |
 | Hình | Cảnh ngày: độ sáng TB 0,43–0,55. Cảnh đêm: ≥0,2, có điểm sáng ấm chiếu rõ nhân vật. Bão hòa 0,42–0,50, trung vị cả tập 0,44–0,47. Cảnh tối chỉ ở đoạn truyện bắt buộc. Cả tập: giây tối (<0,35) ≤30% thời lượng, đoạn tối liền ≤20 s, không giây nào <0,20. | `cong-cu/do_anh_mau.py <ảnh hoặc video>`; cả tập: `do_anh_mau.py --dem video.mp4 --theo-giay` |
 | Bối cảnh | Tương phản ≥0,20; chi tiết ≥0,21; 10–15 nơi mỗi tập; mỗi luật có 1 vật mang chữ; mỗi đạo cụ chính có 1 góc cận; cảnh ngoài trời ban ngày thấy trời xanh mây trắng, không sương. | `cong-cu/do_boi_canh.py <ảnh hoặc video>`; số nơi đếm trên bảng chia cảnh |
-| Cắt và chuyển động | 30–42 lần cắt mỗi phút; góc trung vị 1,4–1,8 s; không góc nào quá 3 s trừ góc kết. Máy chạy ≥90% thời gian; đẩy/phóng trung vị ≥7%/s (Kênh mẫu 10); cảnh trôi trung vị ≥4% bề ngang/s (Kênh mẫu 6,5); ≥60% thời gian có 2 kiểu máy cùng lúc; vùng tự chuyển động trung vị ≥3% khung (Kênh mẫu 4,4) và ≥5% khung trong ≥30% thời gian. Cần ≥7/8 mục. | `cong-cu/do_chuyen_dong.py <video>` |
+| Cắt và chuyển động | 30–42 lần cắt mỗi phút; góc trung vị 1,4–1,8 s; không góc nào quá 3 s trừ góc kết. Máy chạy ≥90% thời gian; đẩy/phóng trung vị ≥7%/s (Kênh mẫu 10); cảnh trôi trung vị ≥4% bề ngang/s (Kênh mẫu 6,5); ≥60% thời gian có 2 kiểu máy cùng lúc; vùng tự chuyển động trung vị ≥3% khung (Kênh mẫu 4,4) và ≥5% khung trong ≥30% thời gian. Cần **8/8** mục (anh chốt 17/12/2026: "cập nhật skill là 8/8 đi"). | `cong-cu/do_chuyen_dong.py <video>` |
 | Ảnh kênh (ảnh đại diện, ảnh bìa kênh) | Độ sáng 0,55–0,62; bão hòa 0,45–0,52; độ nét ≥33 ở cỡ xuất; không xóa phông, không sương; da trắng hồng, Kay áo tím violet. | `cong-cu/do_net_anh.py <ảnh>` (mục "Ảnh kênh") |
 | Va chạm và che | Không ai xuyên người khác, tường, cửa, cột hay đạo cụ. Người đang làm việc chính (đang cân, đang nói) không bị ai đứng che. Chạm do cầm nắm (thúng, bao, sổ, hai bàn tay nắm nhau) thì ghi rõ là chấp nhận. | `cong-cu/soi_xuyen.py` (mục "Chống xuyên và che") |
 | Chạm sàn | Mọi người và vật trong khung chạm đúng mặt đỡ ±2 cm (sàn, đất, bậc, mái, mặt ghế, giường, bàn) ở khung 15/50/85% mỗi góc, kể cả người phụ, người qua đường và đạo cụ. Người ngồi, nằm: đáy đùi hoặc thân chạm mặt ghế, giường. Chỉ được hở khi cố ý (đang nhảy, rơi, bay, treo, đang cầm trên tay) và phải ghi rõ trong bảng soát. | `cong-cu/soi_cham_san.py` (mục "Chạm sàn") + xem ảnh mẫu |
 | Soát cuối | Bảng soát mọi góc × mọi lỗi anh từng bắt: 0 ô trống, 0 lỗi, đủ mục cả video. Bắt buộc trước mọi lần gửi anh và trước render 1080. | `cong-cu/soat_cuoi.py kiem` (mục "Soát cuối trước khi gửi anh") |
+| Đầu liền thân | Không nhân vật nào hở khe cổ–đầu hay cổ–thân >1,2 cm ở khung 15/50/85% mỗi góc, đo sau khi áp tư thế, nghiêng/gật đầu và lớp cử động "sống". | `cong-cu/soi_dau_than.py` (mục "Đầu liền thân") |
 | Phụ đề | Tâm ở 65–72% chiều cao; 1–3 chữ mỗi cụm; chữ thường, trắng đậm viền đen; con số và từ mấu chốt tô đỏ; lệch so với giọng ≤0,1 s. Không bao giờ đốt nguyên câu. | `cong-cu/phu_de_cum.py kiem phu_de.ass` (mục "Phụ đề đốt sẵn") |
 | Khung mặt | Cận mặt nhiều (≥1/6 số góc, đầu rộng ≥1/4 khung) nhưng đầu không tràn mép trái/phải (bị cắt ≤15%); vùng mắt–miệng không bị mép trên/dưới cắt và không chạm dải phụ đề 60–76% chiều cao. | `cong-cu/soi_khung_mat.py` (mục "Camera đạo diễn + timeline") |
 | Người trong khung | Người cao từ nửa khung trở lên ≥40% thời lượng; góc không người ≤22%, trong đó cảnh trơn (không người, không biển, không đạo cụ) ≤10%; người nhỏ (8–25% khung) ≤12%; không bay drone trên phố trống; ≥1/3 người qua đường có mũ, túi hoặc kính. | `cong-cu/do_nguoi_khung.py tong nguoi.json` (mục "Người trong khung kiểu kênh mẫu") |
@@ -293,7 +294,7 @@ Anh chê bản ảnh tĩnh đẩy máy nhẹ là "ko chuyển động", muốn "
 **Cách làm:**
 - **Blender:** đẩy vào bằng dolly tới với tốc độ khoảng 0,10 × khoảng cách tới nhân vật mỗi giây (cách 4 m thì 0,4 m/s). Trôi ngang 6,5%/s: bề ngang khung tại khoảng cách d ≈ d × 20,25 / tiêu cự (mm) với khung dọc 1080×1920, sensor 36 mm, Sensor Fit Auto; ở 35 mm là trượt khoảng 0,038 × d mỗi giây, hoặc quay ngang khoảng 2°/s. Keyframe camera **Linear** (hoặc chỉ hãm ở key cuối), không Bezier ease-in. Render dư 0,3 s ở hai đầu góc để có chỗ cắt giữa chuyển động.
 - **Góc nhanh** (khoảng 1/4 số góc: mở cảnh, đổi địa điểm, cao trào): bay lướt, phóng 25–45%/s, lượn 5–12°/s.
-- **Chấm:** `python cong-cu/do_chuyen_dong.py <video>` → cần **≥7/8 mục ĐẠT**. Bản ảnh tĩnh đẩy máy 3%/s chỉ đạt 2/8; bản thử 7 góc Blender ngày 16/12 đạt 5/8 (góc còn dài 2,1 s, đẩy 6,4%/s); bản thử 10 góc mượt cùng ngày đạt 7/8 (chỉ còn góc dài 2,0 s, cần rút về khoảng 1,5 s).
+- **Chấm:** `python cong-cu/do_chuyen_dong.py <video>` → cần **đủ 8/8 mục ĐẠT** (anh nâng từ 7/8 lên 8/8 ngày 17/12/2026; tập 5 gửi khi mới 6/8 nên bị chê). Bản ảnh tĩnh đẩy máy 3%/s chỉ đạt 2/8; bản thử 7 góc Blender ngày 16/12 đạt 5/8 (góc còn dài 2,1 s, đẩy 6,4%/s); bản thử 10 góc mượt cùng ngày đạt 7/8 (chỉ còn góc dài 2,0 s, cần rút về khoảng 1,5 s).
 
 ## Người trong khung kiểu kênh mẫu (bài học tập 2, 17/12/2026)
 
@@ -493,6 +494,22 @@ Tập 5 render 1080 xong, qua hết `soi_xuyen`, `soi_khung_mat`, `do_nguoi_khun
 **Xem bằng mắt**: số đo không thay được mắt. Trước khi gửi anh hay render, xem ảnh mẫu từng góc cỡ điện thoại, nhìn riêng hàng chân: có bóng đổ dưới chân không, đế giày có nằm trên mặt đường không, người phụ ở hậu cảnh có đứng trên mép vỉa hè hay giữa không trung không.
 
 Thử trên tập 2 (đã đăng, 17/12/2026): bộ soi bắt được người qua đường đứng hở 15 cm trên mặt đường cạnh mép vỉa hè (góc 26c, xem ảnh thấy rõ), cùng nhiều chỗ hở hoặc lún 2–20 cm khác. Lỗi kiểu này lọt qua mọi bước soát cũ. Người đang nhảy (Tin góc 34a) cũng bị báo: khai `bay` cho góc đó.
+
+### Đầu liền thân (bài học tập 5, 17/12/2026)
+
+Bản 360p tập 5 đã qua bảng soát cuối ĐẠT mà anh vẫn bắt: "tại sao đầu lại rời cơ thể". Đây là lỗi lọt đầu tiên của bước soát cuối, nên theo luật "lỗi lọt thì thêm cách bắt" em làm công cụ đo bằng số.
+
+**Vì sao đầu rời:** avatar là các khối rời. Thân (`_Than`), cổ (`_Co`), đầu (`_Dau`) là object riêng, cổ và đầu gắn vào GỐC nhân vật chứ không gắn vào thân. Thân cúi, lắc, nghiêng (tư thế, lớp cử động "sống") mà cổ và đầu không theo thì khe hở ra. Đầu xoay quanh TÂM đầu (gốc của mesh đầu ở giữa đầu) thay vì quanh cổ thì đáy đầu nhấc khỏi cổ.
+
+**Luật:**
+- Thân xoay bao nhiêu thì cổ và đầu xoay cùng bấy nhiêu quanh khớp vai–cổ (hoặc gắn cha `_Co`, `_Dau` vào `_Than` đúng `matrix_parent_inverse`).
+- Nghiêng, gật, ngửa đầu: xoay quanh đáy đầu (khớp cổ), tối đa khoảng 10°.
+- Lớp cử động "sống" (thân lắc, đầu quay hoặc gật) phải áp cùng một phép xoay cho thân, cổ, đầu. Thêm hoặc sửa lớp cử động thì soi lại cả tập.
+
+**Soi bằng số trước khi render** (`cong-cu/soi_dau_than.py`, chạy thử: `blender -b --factory-startup -P cong-cu/soi_dau_than.py -- --tu-thu`):
+- Vành trên của cổ bắn tia lên đầu, vành dưới bắn tia xuống thân; khe lớn nhất >1,2 cm thì báo `ROI` (đầu trượt hẳn khỏi cổ thì báo "không chạm"). Không có cổ thì đo đáy đầu với thân.
+- Ở khung 15/50/85% mỗi góc, **sau khi** áp tư thế và mọi lớp cử động. Bộ máy `mau-tap-2` gọi sẵn trong `--soi`, in dòng `@@DAU`. Tập 2 (đã đăng) soi cả 102 góc: 0 lỗi, tư thế gốc khe 0.
+- Chưa 0 dòng `@@DAU` thì chưa gửi anh, chưa render. Xác nhận lỗi bằng tiến trình riêng từng góc như chạm sàn.
 
 ### Lỗi kỹ thuật đã gặp ở tập Cây Cầu (16/12/2026), đừng lặp lại
 
