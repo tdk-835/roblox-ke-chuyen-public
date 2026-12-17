@@ -150,7 +150,7 @@ Từ nay viết kịch bản theo chất này (rút từ 2 video 8,3 và 7,8 tri
 - **Đường dựng:** chỉ dùng Blender (anh bỏ Roblox Studio ngày 16/12/2026). Không hạ chuẩn hình để lấy nhanh nếu anh chưa đồng ý.
 - Không xin mật khẩu, mã đăng nhập hay API key của anh. Không cần và không bao giờ yêu cầu.
 - **Giọng + nhạc chính của kênh (anh duyệt "Giống rồi" 16/12/2026):**
-  - Giọng: GenMax MiniMax clone "Giọng anh Cầy bản đầy đủ" (voice_id `dbb82474-c84a-4ba5-9a1b-39f6ebfa97e4`), model `speech-2.8-hd`, **speed 1.15**, đọc từng câu, nghỉ 0,15 giây giữa câu, nghỉ 0,8 giây trước câu twist. Ra khoảng 4,75 chữ/giây tính cả bài, giống tốc độ giọng mẫu trên GenMax.
+  - Giọng: GenMax MiniMax clone "Giọng anh Cầy bản đầy đủ" (voice_id đặt trong biến `GENMAX_VOICE_ID`), model `speech-2.8-hd`, **speed 1.15**, đọc từng câu, nghỉ 0,15 giây giữa câu, nghỉ 0,8 giây trước câu twist. Ra khoảng 4,75 chữ/giây tính cả bài, giống tốc độ giọng mẫu trên GenMax.
   - Mẫu clone do anh tạo bằng một AI đổi giọng để so với kênh mẫu. Được giống phong cách và tốc độ kênh mẫu, nhưng không được nghe ra đúng giọng người kênh mẫu; tai anh quyết.
   - Trước khi nhân bản bất kỳ file mẫu mới nào: chép lời bằng Whisper và hỏi anh nguồn. Khóa GenMax để trong một file riêng trên máy anh, chỉ đọc qua script, không bao giờ in ra.
   - Nhạc: "TEMPOREX – Numbers" kiểu `toi`: chậm 90% (khoảng 84,6 nhịp/phút, khớp nhịp đo được trên video kênh mẫu), có vang, lọc tối, vòng intro không lời. Ghép bằng `cong-cu/ghep_nhac_numbers.py <giong> <thu_muc_ra> <ten> toi`.

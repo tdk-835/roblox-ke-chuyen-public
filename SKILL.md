@@ -155,6 +155,8 @@ Luật:
 
 ## Quy trình làm một tập
 
+**Bộ máy có sẵn (17/12/2026: anh muốn "chỉ cần tải trên git về là làm đc video"):** `mau-tap-2/` là toàn bộ code tập 2 (thị trấn, nơi quay, nhân vật, mặt, hành động, máy quay, giọng, tiếng động, phụ đề, ghép), chạy lại được từ bản tải về. Tập mới: `python cong-cu/tao_tap_moi.py <thư mục tập> --so N`. Lệnh từng bước: `HUONG-DAN-LAM-TAP.md`. Cách dựng nơi quay, nhân vật, mặt, hành động, góc máy trong code: `HUONG-DAN-BO-MAY.md`. Dùng bộ máy này, đừng viết lại từ đầu.
+
 1. **Kịch bản** theo khung 8 bước ở mục "Chuẩn đo được"; tự soát logic 3 câu; **chấm bằng Fable 5.2** (logic, sức hấp dẫn, so với kênh mẫu) tới khi đạt; dừng cho anh duyệt chữ kèm bảng chấm. Chưa có giọng thì ước **5 chữ/giây** (số giây = số chữ ÷ 5).
 2. **Giọng**: tạo giọng, bóp khoảng lặng, đo bằng `cong-cu/do_giong.py` cho tới khi đạt; lấy mốc từng chữ và từng câu từ file giọng.
 3. **Chia cảnh** theo mốc giọng: mỗi câu 2–3 góc máy 1–2 giây, **30–42 lần cắt mỗi phút** (tập 2:10–2:40 khoảng 80–100 góc). Mỗi góc ghi rõ 2 động tác máy và thứ gì đang chuyển động trong khung (mục "Chuyển động camera và nhân vật"). Lên danh sách 10–15 nơi theo lời bình, vật mang chữ cho từng luật và góc cận cho từng đạo cụ chính (mục "Bối cảnh kiểu game Roblox"). Mỗi góc ghi **ai to nhất trong khung**; góc không người chỉ khi là cận biển, cận đạo cụ hoặc cố ý (mục "Người trong khung kiểu kênh mẫu"). Bảng chia cảnh có thêm cột mặt, dấu, hành động, tư thế, cỡ; chấm bằng `cong-cu/soat_chia_canh.py` (mục "Mặt cực, vai phụ và hành động kiểu kênh mẫu").

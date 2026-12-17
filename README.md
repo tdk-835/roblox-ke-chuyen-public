@@ -7,6 +7,8 @@ và bộ công cụ đo để tự chấm trước khi gửi duyệt.
 ## Agent (Codex, Claude Code...) đọc theo thứ tự
 
 1. `SKILL.md`: quy trình làm một tập, chuẩn đo được, luật dựng. Làm đúng theo mục "Quy trình làm một tập".
+   Lệnh chạy từng bước: `HUONG-DAN-LAM-TAP.md`. Dựng nơi quay, nhân vật, mặt, hành động, máy quay bằng code: `HUONG-DAN-BO-MAY.md`.
+   `mau-tap-2/` là một tập đầy đủ code (chạy lại được); `cong-cu/tao_tap_moi.py` chép nó thành tập mới.
 2. `GU-CUA-ANH.md`: gu và các lần người dùng đã chê hoặc duyệt. Checklist trong file này phải qua trước khi gửi cảnh mẫu.
 3. `HoSoNhanVat.md`: hồ sơ nhân vật, đối chiếu từng cảnh.
 4. `QuyTrinh-DoiThu-RobloxKeChuyen.md`: số đo kênh mẫu (chỉ học quy trình, không chép truyện, nhân vật, lời bình).
@@ -21,4 +23,4 @@ Xem `HUONG-DAN-CAI-DAT.md`.
 ## Ghi chú
 
 - Bản này được xuất từ repo gốc riêng tư; tên kênh tham khảo được đổi thành "kênh mẫu", ghi chú riêng của chủ kênh được bỏ.
-- `cong-cu/ghep_nhac_numbers.py` đọc file nhạc từ biến môi trường `NHAC_NUMBERS`.
+- Không có trong repo: khóa GenMax, file nhạc (có bản quyền), file giọng và khung render. Cách đặt khóa và nhạc: `HUONG-DAN-LAM-TAP.md` mục 0.

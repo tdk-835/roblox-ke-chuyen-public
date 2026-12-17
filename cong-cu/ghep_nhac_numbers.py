@@ -10,7 +10,7 @@ kieu: "goc" (mặc định) | "toi" = vòng intro, chậm 0.90 (~84,6 nhịp/ph�
 import sys, os, re, json, subprocess
 import numpy as np, soundfile as sf
 
-SONG = os.environ.get("NHAC_NUMBERS", "TEMPOREX - Numbers [C87YnB58sKE].webm")   # đường dẫn file nhạc trên máy
+SONG = os.environ.get("NHAC_NUMBERS", "TEMPOREX - Numbers [C87YnB58sKE].webm")   # biến NHAC_NUMBERS = đường dẫn file nhạc
 VO, OUT, TEN = sys.argv[1], sys.argv[2], sys.argv[3]
 KIEU = sys.argv[4] if len(sys.argv) > 4 else "goc"
 RATE = 0.90 if KIEU == "toi" else 1.0

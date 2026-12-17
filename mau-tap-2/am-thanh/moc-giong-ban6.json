@@ -1,0 +1,261 @@
+{
+ "giong": "GenMax MiniMax clone giọng kênh (GENMAX_VOICE_ID)",
+ "model": "speech-2.8-hd",
+ "toc_do": 1.15,
+ "tong_giay": 155.51,
+ "moc": [
+  {
+   "cau": 1,
+   "bat_dau": 0.01,
+   "loi": "Ở thị trấn này, tới chơi nhà ai lần đầu, mình thấp đi một phân, còn nhà người ta cao thêm một tầng.",
+   "ket_thuc": 4.12
+  },
+  {
+   "cau": 2,
+   "bat_dau": 4.14,
+   "loi": "Nên người tốt nhất thị trấn cũng là người lùn nhất. Là mẹ tôi.",
+   "ket_thuc": 6.9
+  },
+  {
+   "cau": 3,
+   "bat_dau": 6.95,
+   "loi": "Lần hai thì không tính. Tầng mới mọc ngay dưới mái, nên nhìn nóc nhà là biết ai được quý.",
+   "ket_thuc": 10.65
+  },
+  {
+   "cau": 4,
+   "bat_dau": 10.7,
+   "loi": "Trước bầu cử, ông thị trưởng mời cả thị trấn tới dự tiệc. Sáng ra, nhà ông cao hai trăm chín mươi chín tầng, cả thị trấn lùn đi một phân.",
+   "ket_thuc": 16.62
+  },
+  {
+   "cau": 5,
+   "bat_dau": 16.67,
+   "loi": "Nhà cô Ba bán xôi cao tám mươi bảy tầng. Anh nào tới tán cũng lùn một phân, chưa ai được mời lần hai.",
+   "ket_thuc": 20.94
+  },
+  {
+   "cau": 6,
+   "bat_dau": 20.94,
+   "loi": "Kẻ trộm cũng tính. Tên trộm khét nhất giờ cao tám mươi phân, trèo cửa sổ không tới.",
+   "ket_thuc": 24.56
+  },
+  {
+   "cau": 7,
+   "bat_dau": 24.56,
+   "loi": "Nên ở đây, quý ít thì gọi điện. Quý nhiều mới tới nhà.",
+   "ket_thuc": 27.13
+  },
+  {
+   "cau": 8,
+   "bat_dau": 27.18,
+   "loi": "Tôi là Kay, mười hai tuổi, cao nhất lớp sáu A, vì chưa tới nhà ai.",
+   "ket_thuc": 30.53
+  },
+  {
+   "cau": 9,
+   "bat_dau": 30.56,
+   "loi": "Nhà tôi một tầng, nằm sát vách nhà thị trưởng như cái chuồng gà. Tụi bạn gọi tôi là Kay Một Tầng.",
+   "ket_thuc": 34.73
+  },
+  {
+   "cau": 10,
+   "bat_dau": 34.76,
+   "loi": "Thằng Tin nhà một trăm hai mươi tầng, ngày nào cũng hỏi: nhà mày mấy tầng rồi? Tôi bảo: đang sửa.",
+   "ket_thuc": 38.93
+  },
+  {
+   "cau": 11,
+   "bat_dau": 38.93,
+   "loi": "Mẹ tôi bán trà dạo, xách ấm vào đủ chín mươi chín nhà, thấp đi chín mươi chín phân.",
+   "ket_thuc": 42.55
+  },
+  {
+   "cau": 12,
+   "bat_dau": 42.58,
+   "loi": "Giờ mẹ đứng chưa tới hông tôi. Nhà nào cũng có một tầng của mẹ. Còn nhà mẹ, mười hai năm chưa ai tới.",
+   "ket_thuc": 47.45
+  },
+  {
+   "cau": 13,
+   "bat_dau": 47.45,
+   "loi": "Ai cũng quý mẹ. Nhưng toàn quý qua điện thoại.",
+   "ket_thuc": 49.73
+  },
+  {
+   "cau": 14,
+   "bat_dau": 49.77,
+   "loi": "Nhìn mẹ, tôi sợ. Tôi không dám tới nhà ai, cũng không dám mời ai.",
+   "ket_thuc": 53.19
+  },
+  {
+   "cau": 15,
+   "bat_dau": 53.25,
+   "loi": "Sáng nào mẹ cũng pha sẵn một ấm trà, phòng khi có khách. Chưa ai uống bao giờ.",
+   "ket_thuc": 57.06
+  },
+  {
+   "cau": 16,
+   "bat_dau": 57.07,
+   "loi": "Hôm ông thị trưởng mở tiệc, mẹ rót trà cho cả thị trấn, còn tôi đứng ngoài cổng. Nên nhà ông thiếu đúng một người.",
+   "ket_thuc": 61.83
+  },
+  {
+   "cau": 17,
+   "bat_dau": 61.85,
+   "loi": "Thứ Bảy, ông thắng cử, mời lớp sáu A lên sân thượng chờ xem pháo hoa. Mẹ được thuê lên rót trà.",
+   "ket_thuc": 66.24
+  },
+  {
+   "cau": 18,
+   "bat_dau": 66.28,
+   "loi": "Đoàng. Bốn giờ chiều, kho pháo hoa ở tầng một trăm năm mươi bén lửa.",
+   "ket_thuc": 69.21
+  },
+  {
+   "cau": 19,
+   "bat_dau": 69.22,
+   "loi": "Thang máy kẹt. Lửa chặn cầu thang ở giữa. Ông thị trưởng, ba mươi đứa trẻ và mẹ tôi kẹt trên sân thượng.",
+   "ket_thuc": 74.01
+  },
+  {
+   "cau": 20,
+   "bat_dau": 74.01,
+   "loi": "Xe cứu hỏa tới, thang chỉ với tới tầng ba mươi.",
+   "ket_thuc": 76.21
+  },
+  {
+   "cau": 21,
+   "bat_dau": 76.24,
+   "loi": "Cả thị trấn đứng dưới ngửa cổ. Mẹ gọi cho tôi: mười lăm phút nữa khói lên tới đây. Trà mẹ pha sẵn rồi, con về nhà uống đi.",
+   "ket_thuc": 81.68
+  },
+  {
+   "cau": 22,
+   "bat_dau": 81.68,
+   "loi": "Tôi nhìn cái nhà một tầng của mình, sát vách cái tháp đang cháy.",
+   "ket_thuc": 84.29
+  },
+  {
+   "cau": 23,
+   "bat_dau": 85.12,
+   "loi": "Mười hai năm chưa ai tới. Còn nguyên.",
+   "ket_thuc": 86.96
+  },
+  {
+   "cau": 24,
+   "bat_dau": 86.98,
+   "loi": "Tôi đếm. Ba trăm người, trừ tôi và ba mươi hai người trên kia, còn hai trăm sáu mươi bảy. Cộng tầng trệt, hai trăm sáu mươi tám.",
+   "ket_thuc": 92.28
+  },
+  {
+   "cau": 25,
+   "bat_dau": 92.31,
+   "loi": "Tôi hét vào điện thoại: mẹ dẫn các bạn xuống tầng hai trăm sáu mươi tám!",
+   "ket_thuc": 95.23
+  },
+  {
+   "cau": 26,
+   "bat_dau": 95.26,
+   "loi": "Rồi tôi đứng lên bậc cửa, nói câu chưa bao giờ dám nói: mọi người vào nhà cháu chơi đi!",
+   "ket_thuc": 98.97
+  },
+  {
+   "cau": 27,
+   "bat_dau": 99.01,
+   "loi": "Ai vào cũng mất một phân. Không ai đứng lại tính.",
+   "ket_thuc": 101.17
+  },
+  {
+   "cau": 28,
+   "bat_dau": 101.2,
+   "loi": "Mười hai năm, mẹ tới nhà cả thị trấn. Hôm nay, cả thị trấn tới nhà mẹ.",
+   "ket_thuc": 104.61
+  },
+  {
+   "cau": 29,
+   "bat_dau": 104.75,
+   "loi": "Tên trộm vào đầu tiên, lần đầu đi cửa chính. Bụp. Nhà tôi lên hai tầng, hắn còn bảy mươi chín phân. Cô Ba vào, ba tầng.",
+   "ket_thuc": 110.27
+  },
+  {
+   "cau": 30,
+   "bat_dau": 110.29,
+   "loi": "Mỗi người vào cửa trước, uống một ngụm trà của mẹ, rồi ra cửa sau. Hai giây một người.",
+   "ket_thuc": 114.33
+  },
+  {
+   "cau": 31,
+   "bat_dau": 114.36,
+   "loi": "Tôi trèo lên mái. Mỗi người khách đẩy tôi lên thêm một tầng.",
+   "ket_thuc": 116.81
+  },
+  {
+   "cau": 32,
+   "bat_dau": 116.86,
+   "loi": "Năm mươi. Một trăm. Hai trăm. Khói bốc lên từng tầng, các bạn chạy xuống từng tầng.",
+   "ket_thuc": 120.67
+  },
+  {
+   "cau": 33,
+   "bat_dau": 120.67,
+   "loi": "Mái nhà tôi dừng ở tầng hai trăm sáu mươi tám, ngay trước cửa sổ nhà thị trưởng.",
+   "ket_thuc": 123.93
+  },
+  {
+   "cau": 34,
+   "bat_dau": 124.08,
+   "loi": "Thằng Tin bước sang mái đầu tiên. Ông thị trưởng kẹt bụng ở cửa sổ mất mười giây.",
+   "ket_thuc": 127.16
+  },
+  {
+   "cau": 35,
+   "bat_dau": 127.17,
+   "loi": "Ba mươi hai người đứng kín mái, rồi từng người chui xuống cửa mái. Bụp, bụp, ba mươi mốt lần.",
+   "ket_thuc": 131.31
+  },
+  {
+   "cau": 36,
+   "bat_dau": 131.34,
+   "loi": "Mẹ xuống sau cùng. Không tiếng bụp. Không mất phân nào. Mẹ đâu phải khách. Mẹ về nhà.",
+   "ket_thuc": 135.83
+  },
+  {
+   "cau": 37,
+   "bat_dau": 135.98,
+   "loi": "Năm giờ, pháo cháy hết, lửa tự tắt. Không ai bị làm sao.",
+   "ket_thuc": 138.71
+  },
+  {
+   "cau": 38,
+   "bat_dau": 138.74,
+   "loi": "Ấm trà mười hai năm không ai uống, cạn trong chín phút.",
+   "ket_thuc": 141.14
+  },
+  {
+   "cau": 39,
+   "bat_dau": 141.14,
+   "loi": "Cả thị trấn thấp đi một phân vì mẹ. Nhà mẹ cao bằng nhà thị trưởng, mà mẹ chưa từng mở tiệc.",
+   "ket_thuc": 145.05
+  },
+  {
+   "cau": 40,
+   "bat_dau": 145.08,
+   "loi": "Thằng Tin không hỏi nhà tôi mấy tầng nữa. Nó hỏi: bao giờ mày sang nhà tao?",
+   "ket_thuc": 148.24
+  },
+  {
+   "cau": 41,
+   "bat_dau": 148.3,
+   "loi": "Hôm sau, tôi sang. Nhà nó lên một trăm hai mươi mốt tầng. Nhà thị trưởng vẫn thiếu đúng một người.",
+   "ket_thuc": 152.3
+  },
+  {
+   "cau": 42,
+   "bat_dau": 152.33,
+   "loi": "Tôi thấp đi một phân. Lần đầu tiên, tôi thấy mình lớn.",
+   "ket_thuc": 154.9
+  }
+ ],
+ "ghi_chu": "Bop moi khoang lang >0,2 s ve 0.12 s; lang kich tinh 1.0 s truoc cau 23 va giua cau 36. Keo cham 1% (atempo 0,99). Cau 6 va 40 doc lai (ban Whisper nghe dung)."
+}
