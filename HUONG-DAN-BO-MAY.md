@@ -52,7 +52,7 @@ Chỗ nào ghi "chưa rõ" là chưa kiểm chứng được trong code.
 
 Công cụ đo nằm NGOÀI thư mục tập: `roblox-ke-chuyen/cong-cu/` (cùng cấp với `tap-2/`).
 Bộ máy tìm nó ở `CONG_CU = TAP/../roblox-ke-chuyen/cong-cu` (`dong_co_tap2.py:675`).
-Các file cần: `soi_xuyen.py`, `soi_cham_san.py`, `soi_khung_mat.py`, `do_nguoi_khung.py`.
+Các file cần: `soi_xuyen.py`, `soi_cham_san.py`, `soi_dau_than.py`, `soi_khung_mat.py`, `do_nguoi_khung.py`.
 
 ### 1.2 Đồ thị gọi
 
