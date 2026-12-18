@@ -34,6 +34,13 @@ RES, MAU = arg("--res", 540), arg("--mau", 16)
 D.dung(luu=False)
 C.dung_them()
 W.cai_render(RES, MAU)
+DO_VAT = {}   # anh 18/12/2026 (tập 5): "tay có cầm thước đâu", "bạt đâu, kinh không khí à". Tập khai đạo cụ lời kể nhắc:
+#   {"thước": ("Thuoc", True), "võng": "Vong", "cân": None} = chữ -> tiền tố tên object (True: phải nằm trong tay khi
+#   lời nhắc; None: chữ đó không phải đồ). --soi in @@DO (cong-cu/soi_cam_do.py). Góc khai "cam_tay" (đồ đang cầm,
+#   được chồng vào tay/người) và "tay_khong" (người đang vẫy/chỉ, giơ tay không là cố ý).
+KHONG_FAST_GI = True   # anh 18/12/2026 00:12: "quần áo dính liền thân nó như là chân vẫn bị loang màu" -> vệt tối loang dưới
+# gấu váy, giữa hai chân là bóng gián tiếp (Fast GI / horizon scan) của Eevee, không phải vật liệu: tắt cho khối phẳng như kênh mẫu
+if KHONG_FAST_GI: bpy.context.scene.eevee.use_fast_gi = False
 sc.render.fps = FPS
 CNV = W.coll("T2_NhanVat")
 cam_d = bpy.data.cameras.new("QuayCam")
@@ -308,7 +315,7 @@ NHAN_VAT = [kay, me, tin, tt, cb, tr, chh] + [d[0] for d in DAN + TRE]
 
 def mat(r, kind):
     who = WHO[r.name]
-    if who == "trom":
+    if who == "trom":                    # mặt trộm bịt mặt: vẽ từ cùng make_face nên có cả ảnh chuyển "a~b~k"
         T.dat_mat_trom(P[r.name], kind)
     else:
         NV.set_face(P[r.name], who, kind)
@@ -317,9 +324,350 @@ def mat(r, kind):
 NOI_NOW = set()
 
 
-def noi(r, t, seq=("noi_a", "thuong", "noi_o", "noi_a", "cuoi_nhe", "noi_a", "thuong")):
-    mat(r, seq[int(t * 5.0) % len(seq)])
+def _mat_nen(r):
+    """biểu cảm nền (mắt, lông mày) đang dán trên đầu r, đọc từ tên ảnh mặt"""
+    node = _tex_node(P[r.name]["Dau"])
+    wk = _who_kind(node.image.name) if node is not None and node.image is not None else None
+    ek = wk[1].split("+")[0] if wk else "thuong"
+    ek = ek.split("@")[0]                 # bỏ lớp mặt sống (liếc, nhướng): SONG tự thêm lại mỗi khung
+    return "thuong" if ek in ("noi_a", "noi_o") else ek
+
+
+def noi(r, t, seq=("noi_a", "thuong", "noi_o", "noi_a", "thuong")):
+    """khẩu hình khi nói: CHỈ đổi miệng, giữ nguyên mắt + lông mày của biểu cảm nền.
+    (17/12/2026 anh chê tập 5 "m chuyển mặt kiểu gì đấy như là m thay mặt vậy": bản cũ đổi cả mặt
+    thuong/noi_a/cuoi_nhe 5 lần mỗi giây nên mắt, lông mày nhảy liên tục như dán mặt khác vào.)"""
+    nen = _mat_nen(r)
+    m = seq[int(t * 5.0) % len(seq)]
+    mat(r, nen if m == "thuong" else f"{nen}+{m}")
     NOI_NOW.add(P[r.name]["Dau"].name)
+
+
+TAY_MOT_KHOI = True   # anh chốt 17/12/2026: "a muốn làm tay như video của kênh mẫu một khối thôi ko bẻ nữa"
+
+
+def tay_mot_khoi():
+    """tay một khối như kênh mẫu: duỗi thẳng cẳng tay theo bắp tay (khuỷu = 0), dồn nửa góc gập khuỷu lên vai
+    để tư thế vẫn gần như cũ. Cộng qua SONG nên tự gỡ ở khung sau."""
+    for r in NHAN_VAT:
+        p = P[r.name]
+        for s_ in ("T", "P"):
+            ta, ct = p.get("Tay_" + s_), p.get("CangTay_" + s_)
+            if ta is None or ct is None: continue
+            gx = ct.rotation_euler[0]
+            for i in range(3):
+                if ct.rotation_euler[i]: SONG.add(ct, "rotation_euler", i, -ct.rotation_euler[i])
+            if gx: SONG.add(ta, "rotation_euler", 0, 0.5 * gx)
+
+
+MAU_PHANG_TAY_CHAN = True  # anh chốt 17/12/2026: "tay chỉ chia ra màu quần áo với màu tay thôi ko cần mấy các vệt vệt",
+# "chân ... mặc quần thì sẽ có màu quần và giày dép, nếu mặc váy thì màu váy rồi da chân xong đến giày dép"
+
+
+def _mau_dai_dien(m):
+    """màu phẳng đại diện của một vật liệu: mau_goc lúc tạo, hoặc màu Base Color, hoặc màu sáng nhất không trung tính
+    đứng trước Base Color (vải kiểu m_cloth trộn 'màu tối' với 'màu gốc')"""
+    if m.get("mau_goc"): return tuple(m["mau_goc"])[:3]
+    b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m.node_tree else None
+    if b is None: return tuple(m.diffuse_color)[:3]
+    bc = b.inputs['Base Color']
+    if not bc.is_linked: return tuple(bc.default_value)[:3]
+    ung, xem, hang = [], set(), [bc.links[0].from_node]
+    while hang:
+        n = hang.pop()
+        if n.name in xem: continue
+        xem.add(n.name)
+        if n.type == 'RGB': ung.append(tuple(n.outputs[0].default_value)[:3])
+        for i_ in n.inputs:
+            if i_.is_linked: hang += [l.from_node for l in i_.links]
+            elif i_.type == 'RGBA': ung.append(tuple(i_.default_value)[:3])
+    ung = [c for c in ung if not (min(c) > 0.8 and max(c) - min(c) < 0.03)]
+    return max(ung, key=lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) if ung else (0.5, 0.5, 0.5)
+
+
+def _lam_phang(m):
+    """sửa tại chỗ: Base Color một màu, bỏ vân/vệt/gân (Normal), bỏ tán xạ dưới da (không loang sang khối bên)"""
+    if m.get("_phang") or m.node_tree is None: return
+    b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None: return
+    c = _mau_dai_dien(m)
+    for ten in ('Base Color', 'Normal'):
+        for l in list(b.inputs[ten].links): m.node_tree.links.remove(l)
+    b.inputs['Base Color'].default_value = (*c, 1.0)
+    if b.inputs['Roughness'].is_linked:
+        for l in list(b.inputs['Roughness'].links): m.node_tree.links.remove(l)
+        b.inputs['Roughness'].default_value = 0.6
+    b.inputs['Subsurface Weight'].default_value = 0.0
+    m["_phang"] = True
+
+
+def mau_phang_tay_chan():
+    """tay = màu tay áo + màu da; chân = màu quần + màu giày (váy/quần đùi: + da chân). Mỗi vùng một màu phẳng.
+    Gộp bo tay áo, sọc, vòng vào tay áo hoặc da; gấu quần vào quần; đế, dây, sọc giày vào giày."""
+    for r in NHAN_VAT:
+        p = P[r.name]
+        co = p.get("Co") or bpy.data.objects.get(r.name + "_Co")
+        da = {sl.material for sl in co.material_slots if sl.material} if co is not None and co.type == 'MESH' else set()
+        if not da: continue
+        for s_ in ("T", "P"):
+            for tren, duoi, la_chan in (("Tay_", "CangTay_", False), ("Chan_", "OngChan_", True)):
+                obs = []
+                for k_ in (tren + s_, duoi + s_):
+                    o = p.get(k_)
+                    if o is None: continue
+                    obs += [x for x in [o] + list(o.children_recursive)
+                            if x.type == 'MESH' and x.name.startswith(r.name + "_")]
+                if not obs: continue
+                dt = {}
+                for o in obs:
+                    me = o.data
+                    for pg in me.polygons:
+                        m = o.material_slots[pg.material_index].material if pg.material_index < len(o.material_slots) else None
+                        if m is not None and m not in da: dt[m] = dt.get(m, 0.0) + pg.area
+                if not dt: continue
+                zmin = min((o.matrix_world @ Vector(c)).z for o in obs for c in o.bound_box)
+                th = p.get(tren + s_)
+                quan = None
+                if la_chan and th is not None and th.type == 'MESH':
+                    dq = {}
+                    for pg in th.data.polygons:
+                        m = th.material_slots[pg.material_index].material if pg.material_index < len(th.material_slots) else None
+                        if m is not None and m not in da: dq[m] = dq.get(m, 0.0) + pg.area
+                    quan = max(dq, key=dq.get) if dq else None
+                chinh = max(dt, key=dt.get)
+                giay = None
+                if la_chan:
+                    dg_ = {}
+                    for o in obs:
+                        for pg in o.data.polygons:
+                            m = o.material_slots[pg.material_index].material if pg.material_index < len(o.material_slots) else None
+                            if m is None or m in da or m is quan: continue
+                            if (o.matrix_world @ pg.center).z < zmin + 0.13: dg_[m] = dg_.get(m, 0.0) + pg.area
+                    giay = max(dg_, key=dg_.get) if dg_ else None
+                da_m = next(iter(da))
+                for o in obs:
+                    me = o.data
+                    sl = {sl_.material: i for i, sl_ in enumerate(o.material_slots)}
+                    def chi_so(m_):
+                        if m_ not in sl:
+                            me.materials.append(m_); sl[m_] = len(o.material_slots) - 1
+                        return sl[m_]
+                    nda = sum(pg.area for pg in me.polygons if pg.material_index < len(o.material_slots)
+                              and o.material_slots[pg.material_index].material in da)
+                    tong = sum(pg.area for pg in me.polygons) or 1.0
+                    for pg in me.polygons:
+                        m = o.material_slots[pg.material_index].material if pg.material_index < len(o.material_slots) else None
+                        if m is None or m in da: continue
+                        if la_chan:
+                            if giay is not None and (o.matrix_world @ pg.center).z < zmin + 0.13: dich_ = giay
+                            else: dich_ = quan or chinh
+                        else:
+                            dich_ = chinh if (m is chinh or nda < 0.5 * tong) else da_m      # vòng tay trên da -> da
+                        if dich_ is not m: pg.material_index = chi_so(dich_)
+                    for sl_ in o.material_slots:
+                        if sl_.material is not None: _lam_phang(sl_.material)
+
+
+EP_SAT_NGUOI = True  # anh chốt 17/12/2026: "trang phcuj chỉ nằm trong khoảng người ko thừa ra ngoài ... kể cả mặc vãy",
+# "cho đầu dính hẳn vào thân đi ko đc thừa cổ ra"
+DO_MAC = ("Vay", "Ao", "Quan", "Skirt", "Dress")   # đồ mặc gắn vào GỐC (không vào thân) vẫn ép
+DAU_CAM = 0.01   # đáy đầu thấp hơn mặt thân 1 cm (khuất dưới vành đầu, không thấy lún vào áo)
+VAY_DU = 0.004   # anh 17/12/2026 23:59: "a muốn nó dính vào người nhưng mà vẫn phải nhìn ra váy"
+PHU_KIEN = ("Toc", "Mu", "Non", "Kinh", "Cam", "BitMat", "Tui")   # đồ đội đầu, kính, túi: không ép (túi chéo là nhận diện Kay)
+
+
+def _hop_chinh(o):
+    """khung x, y (tọa độ riêng của khối) của vật liệu chiếm nhiều diện tích nhất: đó là thân khối thật"""
+    me = o.data
+    dt = {}
+    for pg in me.polygons: dt[pg.material_index] = dt.get(pg.material_index, 0.0) + pg.area
+    if not dt: return None
+    ch = max(dt, key=dt.get)
+    vs = {i for pg in me.polygons if pg.material_index == ch for i in pg.vertices}
+    xs = [me.vertices[i].co.x for i in vs]; ys = [me.vertices[i].co.y for i in vs]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def ep_sat_nguoi():
+    """quần áo, váy, bo tay áo, giày dính sát khối người như Roblox: đỉnh nào thò ra ngoài khung x, y của khối chính
+    (thân, bắp tay, đùi) thì kéo về mép khung. Đồ gắn vào thân (AoChiTiet, váy) ép vào khung thân. Cổ ẩn, đầu hạ
+    xuống chạm đỉnh thân (không lộ cổ). Tóc GIỮ NGUYÊN khối 3D như cũ (anh 17/12/2026 23:51: "a vẫn muốn tóc như cũ
+    ko dính vào đầu"): không ép; chỉ cần tóc ngồi đúng trên đầu, không lệch, không hở (soi_khoi báo TOC_BAY)."""
+    xong = set()
+
+    def ep(o, hop, M_=None):
+        if o.type != 'MESH' or hop is None: return
+        k_ = (o.data.name, None if M_ is None else tuple(round(x, 4) for row in M_ for x in row))
+        if k_ in xong: return
+        xong.add(k_)
+        x0, x1, y0, y1 = hop
+        Mi = M_.inverted() if M_ is not None else None
+        for v in o.data.vertices:
+            c = M_ @ v.co if M_ is not None else v.co.copy()
+            n = Vector((min(max(c.x, x0), x1), min(max(c.y, y0), y1), c.z))
+            if (n - c).length > 1e-6: v.co = Mi @ n if Mi is not None else n
+        o.data.update()
+
+    bpy.context.view_layer.update()
+    for r in NHAN_VAT:
+        p = P[r.name]
+        than = p.get("Than")
+        for s_ in ("T", "P"):
+            for tren, duoi in (("Tay_", "CangTay_"), ("Chan_", "OngChan_")):
+                up = p.get(tren + s_)
+                if up is None or up.type != 'MESH': continue
+                hop = _hop_chinh(up)
+                ep(up, hop)
+                dw = p.get(duoi + s_)
+                if dw is not None and dw.type == 'MESH':
+                    ep(dw, hop)          # cẳng dựng cùng tâm x, y với khúc trên (khớp chỉ dời theo z)
+        if than is not None and than.type == 'MESH':
+            hop = _hop_chinh(than)
+            ep(than, hop)
+            for o in r.children_recursive:
+                if not o.name.startswith(r.name + "_"): continue         # đồ cầm, đạo cụ gắn vào người: không ép
+                ten = o.name[len(r.name):].lstrip("_")
+                if o.type != 'MESH' or o is than or ten in p or ten.split("_")[0] in ("Co", "Dau") or any(t in ten for t in PHU_KIEN):
+                    continue
+                if o.parent is not than and not (o.parent is r and any(t in ten for t in DO_MAC)):
+                    continue                             # chỉ đồ mặc; đồ, đạo cụ gắn vào gốc (thúng xôi...) không ép
+                du = VAY_DU                  # váy, vạt áo: lớp mỏng 4 mm ngoài khối để gấu váy thành nét rõ, vẫn dính người
+                ep(o, (hop[0] - du, hop[1] + du, hop[2] - du, hop[3] + du), than.matrix_world.inverted() @ o.matrix_world)
+        dau = p.get("Dau")
+        co = bpy.data.objects.get(r.name + "_Co")
+        if co is not None: bpy.data.objects.remove(co, do_unlink=True)     # bỏ hẳn cổ (bộ máy bật/tắt hiện theo góc)
+        if dau is not None and than is not None:
+            bpy.context.view_layer.update()
+            dg = bpy.context.evaluated_depsgraph_get()
+            evd = dau.evaluated_get(dg); md = evd.to_mesh()            # đáy đầu thật (lưới đã bo tròn)
+            day = min((dau.matrix_world @ v.co).z for v in md.vertices)
+            evd.to_mesh_clear()
+            # đáy đầu đặt ĐÚNG lên mặt trên thân ngay dưới tâm đầu (anh 18/12/2026 00:01: "đầu sao lại chèn vào áo",
+            # "như kiểu cũ chặt phần cổ dán vào thân"): không lún vào áo, không hở
+            from mathutils.bvhtree import BVHTree
+            ev = than.evaluated_get(dg); me = ev.to_mesh()
+            mw = than.matrix_world
+            bvh = BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [tuple(pg.vertices) for pg in me.polygons])
+            ev.to_mesh_clear()
+            tam = dau.matrix_world.translation
+            loc, *_ = bvh.ray_cast(Vector((tam.x, tam.y, day + 0.3)), Vector((0, 0, -1)), 1.0)
+            if loc is not None and dau.parent is not None:      # cắm 1 cm: gật, nghiêng khi nói không hở khe (vành đầu che kín)
+                dau.location += dau.parent.matrix_world.inverted().to_3x3() @ Vector((0, 0, loc.z - DAU_CAM - day))
+            # khớp cổ ở ĐÁY đầu (như Roblox): gật, lắc, nghiêng quanh đáy đầu thì đầu không nhấc khỏi thân
+            if dau.type == 'MESH' and dau.data.name not in xong and dau.parent is not None:
+                xong.add(dau.data.name)
+                bpy.context.view_layer.update()
+                zb = min(v.co.z for v in dau.data.vertices)
+                giu_ = [(c, c.matrix_world.copy()) for c in dau.children]
+                for v in dau.data.vertices: v.co.z -= zb
+                dau.data.update()
+                dau.location += dau.parent.matrix_world.inverted().to_3x3() @ (dau.matrix_world.to_3x3() @ Vector((0, 0, zb)))
+                bpy.context.view_layer.update()
+                for c, mw_ in giu_: c.matrix_world = mw_
+                # mặt dán đọc tọa độ Object của đầu: neo vào một Empty ở tâm đầu cũ để mặt không trượt
+                neo = bpy.data.objects.new(dau.name + "_NeoMat", None)
+                for col_ in dau.users_collection: col_.objects.link(neo)
+                neo.parent = dau; neo.location = (0, 0, -zb); neo.hide_render = True; neo.hide_viewport = True
+                for sl in dau.material_slots:
+                    if sl.material and sl.material.node_tree:
+                        for n in sl.material.node_tree.nodes:
+                            if n.type == 'TEX_COORD' and n.object is None: n.object = neo
+    bpy.context.view_layer.update()
+
+
+CHAN_MOT_KHOI = True  # anh chốt 17/12/2026: "dáng đi cũng giống kênh mẫu kiểu roblox ý ko gập chân"
+
+
+def _chan_day(ch, dv):
+    """đáy khối chân (z thấp nhất, mét) lúc này, và lúc bỏ góc đung đưa dv (xoay ngược quanh hông)"""
+    M = ch.matrix_world
+    H = M.translation
+    ax = (M.to_3x3() @ Vector((1, 0, 0))).normalized()
+    Rb = Matrix.Rotation(-dv, 3, ax)
+    hien, nghi = [], []
+    for ob in [ch] + list(ch.children_recursive):
+        if ob.type != 'MESH': continue
+        for c in ob.bound_box:
+            w_ = ob.matrix_world @ Vector(c)
+            hien.append(w_.z)
+            nghi.append((H + Rb @ (w_ - H)).z)
+    dung = (Rb @ (M.to_3x3() @ Vector((0, 0, -1))).normalized()).z < -0.7      # đùi gần thẳng đứng = đang đứng/đi
+    return (min(hien) if hien else None), (min(nghi) if nghi else None), dung
+
+
+def chan_mot_khoi(bay=()):
+    """chân một khối như Roblox: gối = 0 (cẳng chân thẳng theo đùi), đi bằng đung đưa cả chân từ hông.
+    Mặt sàn tham chiếu = đáy chân của tư thế đã dựng khi bỏ góc đung đưa (tư thế gốc đã soát chạm sàn).
+    Duỗi gối rồi đung đưa thì đáy chân lệch khỏi mặt đó: dời cả người lên/xuống đúng phần lệch (đo thật trên
+    hộp bao khối chân) để chân trụ luôn chạm sàn (anh rất ghét lơ lửng). Người đang ngồi (đùi nằm ngang)
+    thì chỉ duỗi gối, không dời người. Cộng qua SONG nên tự gỡ ở khung sau."""
+    can = []
+    for r in NHAN_VAT:
+        p = P[r.name]
+        cs = [(p.get("Chan_" + s_), p.get("OngChan_" + s_)) for s_ in ("T", "P")]
+        cs = [(ch, oc if (oc is not None and oc.type != 'EMPTY') else None) for ch, oc in cs if ch is not None]
+        if any(ch.get("_vung") for ch, _ in cs) or any(oc is not None and any(oc.rotation_euler) for _, oc in cs):
+            can.append((r, cs))
+    if not can: return
+    bpy.context.view_layer.update()
+    mo = []
+    for r, cs in can:
+        ref, dung = [], True
+        for ch, _ in cs:
+            _, n_, d_ = _chan_day(ch, float(ch.get("_vung", 0.0)))
+            if n_ is not None: ref.append(n_)
+            dung &= d_
+        mo.append((r, cs, min(ref) if ref else None, dung))
+        for _, oc in cs:
+            if oc is None: continue
+            for i in range(3):
+                if oc.rotation_euler[i]: SONG.add(oc, "rotation_euler", i, -oc.rotation_euler[i])
+    bpy.context.view_layer.update()
+    for r, cs, ref, dung in mo:
+        sau = []
+        di_ = any(abs(float(ch.get("_vung", 0.0))) > 1e-6 for ch, _ in cs)   # đang bước: không bù (bù theo pha làm người nhún giật)
+        for ch, _ in cs:
+            _, n_, _d = _chan_day(ch, float(ch.get("_vung", 0.0)))      # sau khi duỗi gối, vẫn bỏ góc đung đưa
+            if n_ is not None: sau.append(n_)
+            ch["_vung"] = 0.0
+        if di_ or not dung or ref is None or not sau or any(r.name.startswith(b_) for b_ in bay): continue
+        d = ref - min(sau)              # chỉ bù phần duỗi gối (hằng số theo tư thế), KHÔNG bám sàn từng khung:
+        if 1e-4 < abs(d) <= 0.15:       # bám sàn từng khung làm thân giật lên xuống (lỗi lag tập 5, 18/12/2026)
+            SONG.add(r, "location", 2, d)
+
+
+CHUYEN_GIAY = 0.25    # thời gian chuyển giữa hai biểu cảm (6 khung): mày, mắt trôi dần, miệng đổi giữa chừng
+
+
+def mat_doi(r, u, truoc, moc, sau, dai=CHUYEN_GIAY, **_):
+    """đổi biểu cảm NGAY TRONG GÓC, chuyển dần như thật (anh 18/12/2026: "biểu cảm bị sượng ... lúc thay thì lại
+    xoay mặt lúc bảo sửa thì để sẵn mặt chỉ để im"). Quanh mốc `moc` (tiến độ góc 0..1, đặt đúng chữ trong lời):
+    lông mày, độ mở mắt, con ngươi trôi dần qua BUOC_CHUYEN bước (ảnh "<trước>~<sau>~k" do lib vẽ bằng tham số),
+    kiểu mắt khác nhau thì bước giữa khép mi như chớp, miệng đổi ở giữa. Không xoay đầu, không thay một nhát.
+    Gọi nhiều lần trong một góc khi câu có nhiều cảm xúc (mỗi lần cách nhau ≥ 0,8 giây)."""
+    h = 0.5 * dai / max(DUR[0], 1e-3)
+    if truoc == sau:
+        mat(r, sau if u >= moc else truoc)
+        return
+    if u <= moc - h:
+        mat(r, truoc)
+    elif u >= moc + h:
+        mat(r, sau)
+    else:
+        k = max(1, min(NV.BUOC_CHUYEN - 1, int(round((u - (moc - h)) / (2 * h) * NV.BUOC_CHUYEN))))
+        mat(r, f"{truoc}~{sau}~{k}")
+
+
+def mat_chuoi(r, u, moc_ds, dai=CHUYEN_GIAY):
+    """nhiều biểu cảm trong một góc: moc_ds = ["lo", (0.3, "ngac_nhien"), (0.7, "cuoi")] (biểu cảm đầu, rồi các mốc)"""
+    cur = moc_ds[0]
+    for moc, sau in moc_ds[1:]:
+        h = 0.5 * dai / max(DUR[0], 1e-3)
+        if u < moc + h:
+            mat_doi(r, u, cur, moc, sau, dai)
+            return
+        cur = sau
+    mat(r, cur)
 
 
 REST = {}
@@ -443,6 +791,11 @@ def _who_kind(nm):
 KHONG_CHOP = {"nham", "cuoi", "cuoi_nguong", "khoc", "het", "cuoi_lon", "khoc_lon", "nguong_lon", "cuoi_bo"}
 
 
+MAT_SONG = True      # anh 18/12/2026: mặt không được "để sẵn mặt chỉ để im" — SONG thêm liếc mắt, nhướng mày (_mat_song)
+DUNG_IM_NHE = True   # anh 17/12/2026: "khi nhân vật đứng im không làm gì thì đừng cử động đừng thái quá cho tự nhiên hơn"
+# đứng im, không nói: đầu nhích ≤2,4°, không đung đưa tay, thân xoay ≤0,4°; chỉ thở + chớp mắt.
+
+
 class Song:
     def __init__(self):
         self.d, self.anh, self.nv, self.snap = [], [], [], []
@@ -487,6 +840,30 @@ class Song:
                 ob.location, ob.rotation_euler, ob.scale = l, r_, s_
         self.nv, self.snap = [], []
 
+    def _mat_song(self, c, node, T_, noi_):
+        """mặt sống (anh 18/12/2026 "biểu cảm bị sượng"): mặt không đứng im — liếc mắt sang bên vài lần mỗi góc,
+        nhướng mày theo nhịp nói. Chỉ đổi con ngươi và lông mày một nấc nhỏ, không đổi biểu cảm."""
+        wk = _who_kind(node.image.name)
+        if not wk: return
+        ph = c["ph"]
+        Pg = 2.4 + 1.6 * ph                          # mỗi 2,4–4 giây liếc một lần, 0,6 giây
+        k_ = (T_ + ph * 11.0) % Pg
+        g = (1 if int((T_ + ph * 11.0) / Pg) % 2 else -1) if k_ < 0.6 else 0
+        b = 0
+        if noi_:                                     # đang nói: mày nhướng theo nhịp câu (lên 1–2 nấc rồi hạ)
+            x = math.sin(2 * math.pi * 0.55 * T_ + ph * 6.0)
+            b = 2 if x > 0.8 else (1 if x > 0.35 else 0)
+        if not g and not b: return
+        ek, *mi = wk[1].split("+", 1)
+        ek = ek.split("@")[0]
+        kind = f"{ek}@g{g}b{b}" + (f"+{mi[0]}" if mi else "")
+        try:
+            im = NV.anh_mat(wk[0], kind)
+        except Exception:
+            return
+        self.anh.append((node, node.image))
+        node.image = im
+
     def apply(self, T_):
         tau = 2 * math.pi
         for c in self.nv:
@@ -494,8 +871,9 @@ class Song:
             a = ph * tau
             dau_ob = p["Dau"]
             noi_ = dau_ob.name in NOI_NOW
-            yaw = 5.0 * math.sin(tau * 0.11 * T_ + a) + 3.0 * math.sin(tau * 0.29 * T_ + 2.3 * a)
-            pit = 2.5 * math.sin(tau * 0.19 * T_ + 1.7 * a)
+            k_ = 0.3 if (DUNG_IM_NHE and not noi_) else 1.0     # đứng im: chỉ nhích rất nhẹ (anh 17/12/2026)
+            yaw = k_ * (5.0 * math.sin(tau * 0.11 * T_ + a) + 3.0 * math.sin(tau * 0.29 * T_ + 2.3 * a))
+            pit = k_ * 2.5 * math.sin(tau * 0.19 * T_ + 1.7 * a)
             if noi_:
                 pit += 3.0 * math.sin(tau * 1.2 * T_ + a)
                 yaw += 4.0 * math.sin(tau * 0.8 * T_ + a)
@@ -507,15 +885,17 @@ class Song:
                 if noi_:
                     self.add(ta, "rotation_euler", 0, R_(-10.0 * (0.5 + 0.5 * math.sin(tau * 0.9 * T_ + a + (0 if sg > 0 else 2.2)))))
                     self.add(ta, "rotation_euler", 1, R_(sg * 6.0 * (0.5 + 0.5 * math.sin(tau * 0.7 * T_ + a))))
-                else:
+                elif not DUNG_IM_NHE:
                     self.add(ta, "rotation_euler", 0, R_(3.0 * math.sin(tau * 0.33 * T_ + a + (0 if sg > 0 else 1.9))))
-            self.add(r, "rotation_euler", 2, R_(1.4 * math.sin(tau * 0.07 * T_ + a)))
+            self.add(r, "rotation_euler", 2, R_((0.4 if DUNG_IM_NHE and not noi_ else 1.4) * math.sin(tau * 0.07 * T_ + a)))
             node = c["node"]
             if node is not None and node.image is not None:
                 Pp = 2.6 + 1.8 * ph
+                if MAT_SONG and "~" not in node.image.name:
+                    self._mat_song(c, node, T_, noi_)
                 if ((T_ + ph * 7.0) % Pp) < 0.125:
                     wk = _who_kind(node.image.name)
-                    if wk and wk[1].split("+")[0] not in KHONG_CHOP:
+                    if wk and re.split(r"[~@+]", wk[1])[0] not in KHONG_CHOP and "~" not in wk[1]:
                         try:
                             im = NV.anh_chop(*wk)
                             self.anh.append((node, node.image))
@@ -535,10 +915,12 @@ def _goc_lerp(a, b, k):
 def buoc_cong(parts, ph, w, amp=30.0, tay_=True):
     if w <= 0: return
     a = math.sin(ph)
+    if CHAN_MOT_KHOI: amp *= 0.65     # chân thẳng đung đưa ±20°: bàn chân gần như không nhấc khỏi sàn, thân không nhún
     SONG.add(parts["Chan_T"], "rotation_euler", 0, R_(-amp * a * w))
     SONG.add(parts["Chan_P"], "rotation_euler", 0, R_(amp * a * w))
+    parts["Chan_T"]["_vung"] = R_(-amp * a * w); parts["Chan_P"]["_vung"] = R_(amp * a * w)
     kT, kP = parts.get("OngChan_T"), parts.get("OngChan_P")
-    if kT is not None and kT.type != 'EMPTY' and kP is not None:
+    if not CHAN_MOT_KHOI and kT is not None and kT.type != 'EMPTY' and kP is not None:
         SONG.add(kT, "rotation_euler", 0, R_(1.3 * amp * max(0.0, a) ** 2 * w))
         SONG.add(kP, "rotation_euler", 0, R_(1.3 * amp * max(0.0, -a) ** 2 * w))
     if tay_:
@@ -562,7 +944,7 @@ def di(r, p0, p1, k, buoc_dai=0.34, amp=30.0, tay_=True, rz_cuoi=None, nay=0.022
     ph = s_ * L / buoc_dai * math.pi
     w = 1.0 if deu else ((ss(k / 0.15) * ss((1 - k) / 0.15)) if 0 < k < 1 else 0.0)
     z = zf(pos.x, pos.y) if mat_dat else pos.z
-    bob = 0.75 * nay * math.sin(ph) ** 2 * w
+    bob = 0.0 if CHAN_MOT_KHOI else 0.75 * nay * math.sin(ph) ** 2 * w   # chân một khối: thân giữ độ cao đều, không nhún
     r.location = Vector((pos.x, pos.y, z + bob)); r["_nay"] = bob
     hd = R_(huong(p0.x, p0.y, p1.x, p1.y))
     r.rotation_euler.z = _goc_lerp(hd, R_(rz_cuoi), ss((kk - 0.8) / 0.2)) if rz_cuoi is not None else hd
@@ -667,6 +1049,8 @@ NP.pose_co_ba(cb, cbp)
 for r_, p_ in DAN + TRE:
     ND.pose_dan(p_, "dung")
 bpy.context.view_layer.update()
+if MAU_PHANG_TAY_CHAN: mau_phang_tay_chan()
+if EP_SAT_NGUOI: ep_sat_nguoi()
 _chup_rest()
 QUAY = os.path.normpath(os.path.join(TAP, "render", "quay"))
 os.makedirs(QUAY, exist_ok=True)
@@ -771,12 +1155,14 @@ def quay():
         dich = DICH.setdefault(gid, {})
         chap = tuple(g.get("chap_nhan", ()))
 
-        def dat_khung(F, f0=f0, f1=f1, anim=anim, spec=spec, dich=dich, goc_dat=goc_dat):
+        def dat_khung(F, f0=f0, f1=f1, anim=anim, spec=spec, dich=dich, goc_dat=goc_dat, bay=tuple(g.get("bay", ()))):
             u = (F - f0 + 0.5) / (f1 - f0)
             SONG.undo()
             NOI_NOW.clear()
             for nm in dich: ROOT[nm].location = goc_dat[nm].copy()
             if anim: anim(u, (F - f0) / FPS)
+            if TAY_MOT_KHOI: tay_mot_khoi()
+            if CHAN_MOT_KHOI: chan_mot_khoi(bay)
             for nm, (dx, dy) in dich.items():
                 ROOT[nm].location.x += dx; ROOT[nm].location.y += dy
             SONG.apply(F / FPS)
@@ -907,8 +1293,8 @@ def quay():
                 ds = []
                 for F in KS:
                     dat_khung(F)
-                    kq = SX.soi([r for r in NHAN_VAT if not r.hide_render], cam=None, bo_qua=bq)
-                    ds += [(a, b) for a, b, n in kq["xuyen"] if not _chap(a, b, chap)]
+                    kq = SX.soi([r for r in NHAN_VAT if not r.hide_render], cam=None, bo_qua=bq, cam_tay=tuple(g.get("cam_tay", ())))
+                    ds += [(x_[0], x_[1]) for x_ in kq["xuyen"] if not _chap(x_[0], x_[1], chap)]
                 return ds
 
             def do_o(r, R_max):
@@ -1030,6 +1416,15 @@ def quay():
             sys.path.insert(0, CONG_CU)
             import soi_xuyen, soi_khung_mat, soi_cham_san, soi_dau_than
             roots = [r for r in NHAN_VAT if not r.hide_render]
+            # vai phụ dựng riêng trong tập (không nằm trong NHAN_VAT) cũng phải soi: tìm mọi gốc có con _Than + _Dau
+            # (18/12/2026: người áo hồng lơ lửng giây 64 lọt bản Studio)
+            _co = {r.name for r in roots}
+            for o in sc.objects:
+                if o.parent is None and o.name not in _co and not o.hide_render:
+                    _ten = {c.name[len(o.name):].lstrip("_.") for c in o.children_recursive}
+                    if {"Than", "Dau"} <= _ten or {"Torso", "Head"} <= _ten:
+                        roots.append(o)
+            print(f"@@NGUOI {gid} {len(roots)} nhân vật được soi", flush=True)
             for k in (0.15, 0.5, 0.85):
                 dat_khung(f0 + int(k * (f1 - f0)))
                 if KM:                                       # khung mặt: đầu tràn mép / mép cắt mặt / mặt chạm dải phụ đề
@@ -1045,7 +1440,8 @@ def quay():
                           (o.hide_render or any(c_.hide_render for c_ in o.users_collection))]
                 for o in an_tam: o.hide_viewport = True
                 kq = soi_xuyen.soi([r for r in roots if not r.hide_render], cam=CAM,
-                                   bo_qua=tuple(g.get("bo_qua", ())) + ("Khoi", "Lua", "HoiAm"))
+                                   bo_qua=tuple(g.get("bo_qua", ())) + ("Khoi", "Lua", "HoiAm"),
+                                   cam_tay=tuple(g.get("cam_tay", ())))
                 for o in an_tam: o.hide_viewport = False
                 # chạm sàn (bài học tập 5): người/vật lơ lửng hoặc chìm >2 cm. Góc khai "bay" = ngoại lệ cố ý
                 # (đang nhảy, rơi, treo); "dao_cu" = tên gốc đạo cụ cần soi thêm; "moi_vat" = soi mọi vật gốc trong khung
@@ -1064,6 +1460,55 @@ def quay():
                 if cn: print(f"@@CHAPNHAN {gid} {k:.2f} {len(cn)}", flush=True)
                 if kq["xuyen"] or kq["che"]:
                     print(f"@@SOI {gid} {k:.2f} {json.dumps(kq, ensure_ascii=False)}", flush=True)
+            if SOI:                                          # đổi mặt lộ (bài học tập 5): ảnh mặt + độ quay mặt ở TỪNG khung
+                import soi_doi_mat, soi_khoi, soi_giat, soi_cam_do
+                chuoi, kh_, vt_ = [], {}, []
+                # xuyên ở mỗi 6 khung (anh bắt tập 5, 18/12: tay chạm người khác, nằm xuyên võng, bụi cây xuyên chân lọt
+                # giữa 3 khung mẫu), vật cảnh xuyên nhau, đạo cụ lời kể nhắc + tay cầm không khí
+                bq_ = tuple(g.get("bo_qua", ())) + ("Khoi", "Lua", "HoiAm")
+                ct_ = tuple(g.get("cam_tay", ()))
+                can_, thieu_ = soi_cam_do.tu_trong_loi([w["w"] for w in TU if t0 <= w["t"] < t1], DO_VAT)
+                xu_, do_, canh_, san_ = {}, [], [], {}
+                dc_ = [o for o in sc.objects if o.parent is None and any(o.name.startswith(t) for t in g.get("dao_cu", ()))]
+                for F in range(f0, f1):
+                    dat_khung(F)
+                    if (F - f0) % 6 == 3 or F == f0:
+                        an_tam = [o for o in sc.objects if not o.hide_viewport and
+                                  (o.hide_render or any(c_.hide_render for c_ in o.users_collection))]
+                        for o in an_tam: o.hide_viewport = True
+                        if F == f0:
+                            canh_ = [x for x in soi_xuyen.soi_canh(CAM, bq_, roots) if not _chap(x[0], x[1], chap)]
+                        for a_, b_, n_, d_ in soi_xuyen.soi(roots, cam=None, bo_qua=bq_, cam_tay=ct_)["xuyen"]:
+                            if not _chap(a_, b_, chap):
+                                x_ = xu_.setdefault((a_, b_), [F, 0, d_]); x_[1] += 1; x_[2] = max(x_[2], d_)
+                        do_.append(soi_cam_do.doc(roots, CAM, can_))
+                        # chạm sàn mỗi 6 khung (lơ lửng giữa góc lọt 3 khung mẫu 15/50/85%: bản Studio 18/12/2026)
+                        ks_ = soi_cham_san.soi(roots, dao_cu=dc_, cam=CAM, moi_vat=bool(g.get("moi_vat")),
+                                               bo_qua=("Khoi", "Lua", "HoiAm"), ngoai_le=tuple(g.get("bay", ())))
+                        for loai_ in ("lo_lung", "chim"):
+                            for x_ in ks_[loai_]:
+                                v_ = san_.setdefault((loai_, x_[0], x_[1]), [F, 0, 0.0]); v_[1] += 1
+                                v_[2] = max(v_[2], abs(x_[2]))
+                        for o in an_tam: o.hide_viewport = False
+                    chuoi.append(soi_doi_mat.doc_mat(roots, CAM))
+                    vt_.append(soi_giat.doc_vi_tri(roots))      # giật, vọt lên rồi rơi, nhảy cóc (tập 5, 18/12/2026)
+                    # tay/chân một khối + không loang màu (anh chốt 17/12/2026): soi MỌI khung vì gối chỉ gập giữa bước
+                    for t_, loai_, ct_ in soi_khoi.soi(roots, vat_lieu=(F == f0)):
+                        kh_.setdefault((t_, loai_, ct_.split(" lệch")[0]), [F, 0, ct_])[1] += 1
+                for (a_, b_), (F_, n_, d_) in xu_.items():
+                    print(f"@@XUYEN {gid} khung {F_} (+{n_ - 1} mẫu) {a_} <-> {b_} sâu {d_} cm", flush=True)
+                for (loai_, ai_, bp_), (F_, n_, d_) in san_.items():
+                    print(f"@@SAN6 {gid} {loai_} khung {F_} (+{n_ - 1} mẫu) {ai_} {bp_} {d_ * 100:.1f} cm", flush=True)
+                for a_, b_, d_ in canh_:
+                    print(f"@@XUYEN_CANH {gid} {a_} <-> {b_} sâu {d_} cm", flush=True)
+                for loai_, ai_, ct_ in soi_cam_do.kiem(do_, can_, thieu_, tay_khong=tuple(g.get("tay_khong", ()))):
+                    print(f"@@DO {gid} {loai_} {ai_}: {ct_}", flush=True)
+                for t_, i_, loai_, ct_ in soi_giat.kiem(vt_, bo_qua=tuple(g.get("bay", ()))):
+                    print(f"@@GIAT {gid} {loai_} khung {f0 + i_} ({(i_ + 0.5) / max(1, f1 - f0):.2f}) {t_}: {ct_}", flush=True)
+                for (t_, loai_, _), (F_, n_, ct_) in kh_.items():
+                    print(f"@@KHOI {gid} {loai_} khung {F_} (+{n_ - 1} khung) {t_}: {ct_}", flush=True)
+                for t_, i_, mo_, loai_ in soi_doi_mat.kiem(chuoi, fps=FPS):
+                    print(f"@@MAT {gid} {loai_} khung {f0 + i_} ({(i_ + 0.5) / max(1, f1 - f0):.2f}) {t_}: {mo_}", flush=True)
             SONG.ket_thuc()
             if g.get("sau"): g["sau"]()
             continue

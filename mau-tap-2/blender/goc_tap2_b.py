@@ -122,7 +122,7 @@ def _():
     dat_dat(kay, KQ[0], KQ[1], RZ_KQ, "nghi")
 
     def anim(u, t):
-        mat(kay, "nghi" if u < 0.45 else "quyet_tam")
+        mat_doi(kay, u, "nghi", 0.45, "quyet_tam")
     return dict(cam=Q(lambda: dau(kay), yaw=RZ_KQ + 12, pitch=3, dist=0.8, lens=35, frac=0.42, vp=0.35, vo=5), anim=anim)
 
 
@@ -194,7 +194,7 @@ def _():
         vg.hide_render = k <= 0.01
         vg.scale = (max(0.01, k), 1, max(0.01, k))
         vg.location = (0.2 * (1 - k) - 0.05, 0.0, -0.04 * (1 - k))      # phóng quanh tâm vòng (quanh số 268), không quanh gốc bìa
-        mat(kay, "nghi" if u < 0.4 else "quyet_tam")
+        mat_doi(kay, u, "nghi", 0.4, "quyet_tam")
         mat_troi_khoi(0.78, t)
     return dict(cam=Q(lambda: BIA["bia"].location + Vector((0, 0, 0.02)), yaw=-8, pitch=6, dist=1.35, lens=30, frac=0.45,
                       vp=0.12, vo=6), anim=anim, bo_qua=("Bia", "Khoi", "Lua"))
@@ -258,7 +258,7 @@ def _():
 
     def anim(u, t):
         bia_truoc(kay, lat=180 * ss(doan(u, 0.2, 0.75)), ra=0.5)
-        mat(kay, "nghi" if u < 0.5 else "quyet_tam")
+        mat_doi(kay, u, "nghi", 0.5, "quyet_tam")
     return dict(cam=Q(lambda: BIA["bia"].location + Vector((0, 0, 0.22)), yaw=0, pitch=3, dist=1.6, lens=28, frac=0.42, vp=0.2,
                       vo=4), anim=anim, bo_qua=("Bia",))
 
@@ -413,7 +413,7 @@ def _():
         bpy.context.view_layer.update()
         TAG79.location = vd.matrix_world.translation + Vector((0.24, -0.04, -0.02))
         TAG79.hide_render = u < 0.5
-        mat(tr, "ngac_nhien" if u < 0.55 else "nham")
+        mat_doi(tr, u, "ngac_nhien", 0.55, "nham")
     return dict(cam=Q(V(12.45, 8.8, 1.05), yaw=35, pitch=4, dist=1.35, lens=28, frac=0.42, vp=0.15, vx=-0.04), anim=anim)
 
 
@@ -471,7 +471,7 @@ def _():
     def anim(u, t):
         tay_the(c, "uong", 0.6 + 0.4 * ss(doan(u, 0.1, 0.45)) - 0.3 * ss(doan(u, 0.75, 1.0)))
         chen_tay(CHEN_TAY[0], c)
-        mat(c, "cuoi_nhe" if u < 0.6 else "cuoi")
+        mat_doi(c, u, "cuoi_nhe", 0.6, "cuoi")
         hoi_bay(lambda: nk(-0.8, 0.24, 0.72), t, cao_=0.4, to=1.2)
     return dict(cam=Q(lambda: dau(c), yaw=205, pitch=4, dist=1.1, lens=30, frac=0.42, vp=0.15, vo=6), anim=anim,
                 bo_qua=("ChenTay", "HoiAm"))
@@ -526,7 +526,7 @@ def _():
         nha_kay(lin(45, 75, u))
         kay.location = mk(-0.6, -0.9)
         tay(kay, "T", -10, 0, -35); tay(kay, "P", -10, 0, 35)
-        mat(kay, "ngac_nhien" if u < 0.5 else "cuoi_lon")
+        mat_doi(kay, u, "ngac_nhien", 0.5, "cuoi_lon")
     return dict(cam=Q(lambda: mk(-0.6, -0.9, 1.3), yaw=72, pitch=-8, dist=2.4, lens=22, frac=0.42, vp=0.12, vo=6), anim=anim,
                 bo_qua=BQ_MAI)
 
@@ -676,10 +676,10 @@ def _():
         tt.location.x = x0 + 0.35 * bat
         tay_the(tt, "hai_tay_truoc", 0.9)
         tay_the(kay, "hai_tay_truoc", 0.9); tay_the(tin, "hai_tay_truoc", 0.8)
-        mat(tt, "het" if bat < 0.5 else "cuoi_nguong")
-        if bat > 0.5: mat(kay, "cuoi_lon")
+        mat_doi(tt, u, "het", 0.865, "cuoi_nguong")          # bật ra ở cuối góc: góc sau mở bằng mặt mới
+        mat_doi(kay, u, "quyet_tam", 0.865, "cuoi_lon")
     return dict(cam=Q(V(8.3, Y0, ZC + 0.35), yaw=90, pitch=8, dist=3.3, lens=24, frac=0.42, vp=0.12, vo=5), anim=anim,
-                bo_qua=("CS268",) + BQ_MAI, chap_nhan=(("ThiTruong", "ThapTT_TangB"),), co_dinh=("ThiTruong",))   # kẹt bụng: chủ ý
+                bo_qua=("CS268",) + BQ_MAI, chap_nhan=(("ThiTruong", "ThapTT_TangB"), ("ThiTruong", "CS268")), co_dinh=("ThiTruong",))   # kẹt bụng: chủ ý
 
 
 # =====================================================================
@@ -799,7 +799,7 @@ def _():
 
     def anim(u, t):
         di(me, p0, p1, doan(u, 0.0, 0.7), buoc_dai=0.12, amp=30, tay_=False, mat_dat=False)
-        mat(me, "xuc_dong" if u < 0.55 else "cuoi")
+        mat_doi(me, u, "xuc_dong", 0.55, "cuoi")
     return dict(cam=Q(lambda: dau(me), yaw=rz_ + 15, pitch=10, dist=1.5, lens=26, frac=0.42, vp=0.15, vx=0.04), anim=anim)
 
 
@@ -853,7 +853,7 @@ def _():
         s_ = me.get("ti_le", 1.0)                                      # nhấc ấm sang bên khi dốc ngược: vòi khỏi chạm sàn, không che mặt
         am.location.x = 0.2 * k_ / s_
         am.location.z = (0.13 + 0.12 * k_) / s_
-        mat(me, "ngac_nhien" if u < 0.6 else "cuoi")
+        mat_doi(me, u, "ngac_nhien", 0.6, "cuoi")
     return dict(cam=Q(lambda: dau(me), yaw=185, pitch=8, dist=0.95, lens=28, frac=0.42, vp=0.2, vo=6), anim=anim)
 
 

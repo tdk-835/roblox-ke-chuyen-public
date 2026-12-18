@@ -52,7 +52,7 @@ Chỗ nào ghi "chưa rõ" là chưa kiểm chứng được trong code.
 
 Công cụ đo nằm NGOÀI thư mục tập: `roblox-ke-chuyen/cong-cu/` (cùng cấp với `tap-2/`).
 Bộ máy tìm nó ở `CONG_CU = TAP/../roblox-ke-chuyen/cong-cu` (`dong_co_tap2.py:675`).
-Các file cần: `soi_xuyen.py`, `soi_cham_san.py`, `soi_dau_than.py`, `soi_khung_mat.py`, `do_nguoi_khung.py`.
+Các file cần: `soi_xuyen.py`, `soi_cham_san.py`, `soi_dau_than.py`, `soi_doi_mat.py`, `soi_khung_mat.py`, `do_nguoi_khung.py`.
 
 ### 1.2 Đồ thị gọi
 
@@ -512,8 +512,10 @@ Tên kiểu không có trong bảng: rơi vào nhánh mặc định. Hình vẽ 
 ```python
 def anim(u, t):
     ...
-    mat(k, "ngac_nhien" if u > 0.27 else "thuong")
+    mat_doi(k, u, "thuong", 0.27, "ngac_nhien")    # đúng chữ "thấp": mày, mắt chuyển dần ~0,25 s quanh u = 0,27
 ```
+
+- Đổi biểu cảm giữa góc PHẢI dùng `mat_doi(r, u, cu, moc, moi)` hoặc `mat_chuoi(r, u, [nen, (moc, kieu), ...])`, không viết `mat(r, "a" if u < x else "b")` (đổi một nhát trông như "cắt ra thay vào", anh chê tập 5). Anh chốt 18/12/2026: biểu cảm đổi ngay trong góc theo lời, chuyển dần như thật, không xoay mặt, không để mặt im. `mat_doi` chuyển dần trong `CHUYEN_GIAY = 0.25` quanh mốc bằng ảnh `<trước>~<sau>~k` (lib `make_face` vẽ bằng tham số, `BUOC_CHUYEN = 4`). `MAT_SONG = True`: SONG thêm liếc mắt, nhướng mày khi nói (ảnh `<kiểu>@g<liếc>b<nhướng>`). `--soi` báo `@@MAT` (`cong-cu/soi_doi_mat.py`: `LO`, `QUAY`, `DUNG`, `NHIEU`).
 
 - Gợi ý (CHƯA có trong code): khi hàm góc chạy, `T0[0]` và `DUR[0]` đã được đặt (`dong_co_tap2.py:757-758`). Có thể tự tính:
 
@@ -525,10 +527,10 @@ def u_chu(n, chu, lan=1):      # gợi ý, tự thêm vào file góc
 
 ### 4.5 Mặt đang nói
 
-- `noi(r, t, seq=("noi_a", "thuong", "noi_o", "noi_a", "cuoi_nhe", "noi_a", "thuong"))` (`dong_co_tap2.py:320-322`).
-- Đổi khẩu hình 5 lần/giây theo `seq`. Phải gọi mỗi khung trong `anim`.
+- `noi(r, t, seq=("noi_a", "thuong", "noi_o", "noi_a", "thuong"))` (`dong_co_tap2.py`).
+- Đổi **miệng** 5 lần/giây theo `seq`, giữ mắt và lông mày của biểu cảm nền đang dán (ảnh `<nền>+<miệng>`). Muốn nói với mặt buồn thì gọi `mat(r, "buon")` trước, rồi `noi(r, t)`. Phải gọi mỗi khung trong `anim`. (Bản trước 17/12/2026 đổi cả mặt nên mắt, lông mày nhảy liên tục: anh chê "như là m thay mặt vậy".)
 - `noi` còn đánh dấu người đang nói. Lớp "sống" thêm gật đầu và vung tay cho người đó (`dong_co_tap2.py:496-509`).
-- Đổi chuỗi cho hợp cảm xúc (`goc_tap2_sua.py:134`, `goc_tap2_b.py:926`):
+- Đổi chuỗi miệng cho hợp cảm xúc (`goc_tap2_sua.py:134`, `goc_tap2_b.py:926`); mỗi phần tử chỉ là hình MIỆNG, mắt vẫn theo nền:
 
 ```python
 noi(me, t, seq=("cuoi", "noi_a", "cuoi_nhe", "noi_o"))
@@ -547,6 +549,23 @@ noi(tin, t, seq=("noi_a", "cuoi", "noi_o", "cuoi_lon", "noi_a"))
 6. Chạy `--anh --chi <góc>` để xem.
 
 ---
+
+### 4.7 Tay, chân một khối, màu phẳng (anh chốt 17/12/2026)
+
+- Anh đòi tay, chân như kênh mẫu: mỗi bên một khối thẳng, không bẻ khuỷu, không gập gối; đi kiểu Roblox; màu khối không loang.
+- `TAY_MOT_KHOI = True` (`dong_co_tap2.py`): `tay_mot_khoi()` chạy sau `anim` mỗi khung, đưa `CangTay` về 0 và dồn nửa góc khuỷu lên `Tay` (tư thế cũ gần như giữ nguyên).
+- `CHAN_MOT_KHOI = True`: `chan_mot_khoi()` đưa `OngChan` về 0 mỗi khung; `buoc_cong` đung đưa cả chân từ hông (biên độ ×0,65), không gập gối, ghi góc vào `Chan_*["_vung"]`. Đang bước thì KHÔNG bù độ cao (bù theo pha làm người nhún giật, đo ra `RUNG` 2,4 cm ở Kay 08a); chỉ khi đứng mới nâng/hạ người bằng phần chân ngắn lại sau khi duỗi gối. Không bắn tia chạm sàn từng khung (bật qua lại giữa vỉa hè và đường, gây `VOT` 7 cm). `di()` bỏ nảy người khi cờ bật.
+- `KHONG_FAST_GI = True`: tắt `scene.eevee.use_fast_gi` sau `cai_render` (Fast GI làm tối chỗ giáp quần/giày và giữa hai chân, nhìn như loang màu).
+- Đầu: `ep_sat_nguoi()` xóa `_Co`, đặt đáy đầu lên mặt thân (tia lên thân đã tính modifier) lún `DAU_CAM = 0.01`, dời gốc đầu xuống đáy đầu, tạo vật rỗng `<Đầu>_NeoMat` ở tâm cũ và đặt nút Texture Coordinate của vật liệu đầu theo vật đó để mặt dán không trượt.
+- `EP_SAT_NGUOI = True`: `ep_sat_nguoi()` chạy một lần sau khi dựng nhân vật. Kéo mọi đỉnh thò ra ngoài khung x, y của vật liệu chính (thân, bắp tay, đùi; cẳng tay, cẳng chân, giày dùng khung khúc trên) về mép khung; đồ gắn vào thân (`AoChiTiet`, váy) ép vào khung thân +4 mm (`VAY_DU`: gấu váy vẫn thành nét, anh muốn "dính vào người nhưng mà vẫn phải nhìn ra váy"); tóc GIỮ NGUYÊN (anh 23:51: "tóc như cũ ko dính vào đầu"); xóa `<tên>_Co` và dời đầu để đáy đầu nằm đúng trên mặt thân ngay dưới tâm đầu (bắn tia vào lưới thân đã bo cạnh): không lún vào áo, không hở. Đồ cầm, đạo cụ (tên không mang tiền tố nhân vật), mũ, nón, kính, túi không ép.
+- `DUNG_IM_NHE = True` (lớp `Song.apply`): người không nói thì đầu nhích 30% (≤2,4°), không đung đưa tay, thân xoay ≤0,4°.
+- `KHONG_AO = True` (`lib/nhan_vat_cau40.py`): `add_ao` không thêm nút AO (nút này làm tối loang chỗ giáp áo, quần, giày).
+- `MAU_PHANG_TAY_CHAN = True`: `mau_phang_tay_chan()` chạy một lần sau khi dựng nhân vật. Da = vật liệu của `<tên>_Co`. Tay: mặt không phải da gộp về màu tay áo (vật liệu chiếm nhiều diện tích nhất), vòng trên cẳng tay trần gộp về da. Chân: phần đáy 13 cm (giày) gộp về màu giày, phần trên gộp về màu quần (vật liệu chính của đùi). Rồi `_lam_phang` sửa tại chỗ mọi vật liệu còn lại trên tay, chân: Base Color = `mau_goc` (m_cloth, _vai ghi lúc tạo), bỏ Normal (vân, gân), bỏ tán xạ dưới da. Vật liệu dùng chung với thân áo cũng phẳng theo, nên vai và thân cùng màu.
+- Tư thế ngồi: đùi và cẳng chân cùng chĩa ra trước (gối thẳng). Tư thế cũ có gối gập sẽ thành chân duỗi: xem ảnh, chỉnh `Chan` và chỗ ngồi cho đáy đùi chạm ghế.
+- `--soi` in `@@XUYEN` (soi_xuyen mỗi 6 khung, có độ lún; soi cả chân, mặt đỡ trong `bo_qua` khi lún > 3 cm), `@@XUYEN_CANH` (vật cảnh xuyên nhau > 5 cm, đo ở khung đầu góc) và `@@DO` (`cong-cu/soi_cam_do.py`: `DO_VANG`, `DO_ROI`, `TAY_KHONG`, `THIEU_DO`). Góc khai `cam_tay` (đồ đang cầm, được chồng vào người) và `tay_khong` (giơ tay không là cố ý: vẫy, chỉ). Tập khai `DO_VAT` (chữ trong lời → tiền tố tên object).
+- `--soi` in `@@NGUOI <góc> <số người>` (tự tìm cả vai phụ dựng riêng: gốc có con `_Than` + `_Dau`) và `@@SAN6` (chạm sàn mỗi 6 khung). Lưu nhật ký cả tập rồi `cong-cu/soat_cuoi.py log <nhật ký> --so-goc <tổng>` (mục `SO_LOG`).
+- `--soi` in `@@GIAT` (`cong-cu/soi_giat.py`, vị trí thân từng khung): `VOT`, `NHAY_COC`, `RUNG`; người trong `bay` của góc được bỏ qua.
+- `--soi` in `@@KHOI` (`cong-cu/soi_khoi.py`, soi mọi khung): `THUA`, `CO_LO`, `TOC_BAY`, `VAN`, `NHIEU_MAU`, `BE_TAY`, `BE_CHAN` (lệch >2°), `LOANG` (nút AO, Color Attribute, Layer Weight, Fresnel, Geometry, Bevel trong vật liệu khối).
 
 ## 5. Hành động
 

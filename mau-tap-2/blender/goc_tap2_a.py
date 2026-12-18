@@ -199,7 +199,7 @@ def _():
         f = 1.0 - 0.13 * math.sin(math.pi * kk) - 0.03 * ss(kk)          # nhún dẹt rồi về, thấp hẳn đi (phóng đại 1 phân)
         k.scale = (b.x * (1 + 0.08 * math.sin(math.pi * kk)), b.y, b.z * f)
         vach("Nha_C", z_dinh + 0.2 * (1 - ss(doan(u, 0.04, 0.22))) - 0.03 * h * ss(doan(u, 0.25, 0.36)))   # thước hạ xuống đo đầu, rồi sập theo cú nhún
-        mat(k, "ngac_nhien" if u > 0.27 else "thuong")
+        mat_doi(k, u, "thuong", 0.27, "ngac_nhien")
     nhin = dau(k) + Vector((0.3, 0.0, 0.08))           # điểm nhìn CỐ ĐỊNH giữa đầu khách và thước: người nhún thì thấy tụt trong khung
     return dict(cam=Q(nhin, yaw=35, pitch=-12, dist=1.95, lens=24, frac=0.4, vp=0.12, vo=-6), anim=anim, muc=0.44,
                 chap_nhan=(("Dan0", "Nha_C_OCuaToi"), ("Dan0", "Nha_C_Tret")), co_dinh=("Dan0",))
@@ -359,7 +359,7 @@ def _():
         kk = ss(doan(u, 0.5, 0.85))
         tay_the(k, "cam_truoc", 1 - 0.6 * kk)
         P[k.name]["Dau"].rotation_euler.x = R_(16 * kk)
-        mat(k, "buon" if u > 0.5 else "cuoi")
+        mat_doi(k, u, "cuoi", 0.5, "buon")
     return dict(cam=Q(V(xb - 0.05, 8.2, 1.5), yaw=40, pitch=6, dist=3.0, lens=26, frac=0.42, vp=0.12, vo=-4), anim=anim)
 
 
@@ -663,7 +663,7 @@ def _():
     def anim(u, t):
         k = ss(doan(u, 0.0, 0.45)) * (1 - ss(doan(u, 0.6, 0.9)))
         tay_the(kay, "chi", 0.85 * k)
-        mat(kay, "lo" if u < 0.6 else "so")
+        mat_doi(kay, u, "lo", 0.6, "so")
         kay.location.y = y0 - 0.12 * ss(doan(u, 0.62, 0.95))
     return dict(cam=Q(V(xt - 0.1, 8.55, 1.3), yaw=78, pitch=4, dist=1.7, lens=30, frac=0.42, vp=0.15, vx=-0.04), anim=anim)
 
@@ -971,7 +971,7 @@ def _():
     P["Kay"]["Dau"].rotation_euler.x += R_(15)
 
     def anim(u, t):
-        mat(kay, "so" if u < 0.3 else "xuc_dong")
+        mat_doi(kay, u, "so", 0.3, "xuc_dong")
         mat_troi_khoi(0.7, t)
     return dict(cam=Q(lambda: dau(kay), yaw=-140, pitch=6, dist=1.15, lens=30, frac=0.4, vp=0.12, vo=-5), anim=anim,
                 bo_qua=("Khoi", "Lua"))

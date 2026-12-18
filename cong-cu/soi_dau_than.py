@@ -82,12 +82,33 @@ def _vanh(vs, truc, tren=True, day=0.006):
     return [v for v, d in zip(vs, ds) if abs(d - m) <= day]
 
 
-def _khe(diem, huong, bvh):
-    """khe lớn nhất từ các điểm, bắn theo huong tới mặt bvh. Điểm đã ở trong = 0. Trượt -> None."""
+def _ban(bvh, p, huong):
+    """bắn tia; trượt thì bắn lại với 3 độ lệch rất nhỏ (<1 mm) vuông góc với tia rồi mới coi là trượt.
+    (Luồng tập 4, 18/12/2026: thân cúi 20–35°, tia từ đỉnh mép cổ lướt đúng mép lưới đầu nên trả trượt,
+    rơi xuống nhánh find_nearest và báo khe giả 1,5–2,6 cm dù các khối gắn cứng.)"""
+    loc, n, i, d = bvh.ray_cast(p - huong * 0.0005, huong, 3.0)
+    if loc is not None:
+        return loc, n, i, d
+    a = huong.orthogonal().normalized()
+    b = huong.cross(a).normalized()
+    for lech in (a * 0.0007, b * 0.0007, (-a - b) * 0.0005):
+        loc, n, i, d = bvh.ray_cast(p + lech - huong * 0.0005, huong, 3.0)
+        if loc is not None:
+            return loc, n, i, d
+    return None, None, None, None
+
+
+def _khe(diem, huong, bvh, gan_nhat=False):
+    """khe lớn nhất từ các điểm, bắn theo huong tới mặt bvh. Điểm đã ở trong = 0. Trượt -> None.
+    gan_nhat=True: khe NHỎ nhất (đầu không cổ đặt trên thân: đáy đầu bo tròn, chạm ở một chỗ là liền)."""
+    if gan_nhat:
+        ks = [_khe([p], huong, bvh) for p in diem]
+        ks = [k for k in ks if k is not None]
+        return min(ks) if ks else None
     xa = 0.0
     truot = True
     for p in diem:
-        loc, n, _i, d = bvh.ray_cast(p - huong * 0.0005, huong, 3.0)
+        loc, n, _i, d = _ban(bvh, p, huong)
         if loc is not None and n.dot(huong) > 0:     # trúng mặt trong: điểm nằm trong khối
             truot = False
             continue
@@ -132,11 +153,11 @@ def soi(roots, cam=None, nguong=NGUONG):
             tam = sum(day, Vector()) / len(day)
             # chỉ lấy phần đáy gần tâm (bán kính 6 cm), kẻo mép đầu rộng hơn thân báo nhầm
             day = [v for v in day if (v - tam).length <= 0.06] or [tam]
-            cap.append(("Dau-Than", day, -truc, "Than"))
+            cap.append(("Dau-Than", day + [min(vs, key=lambda v: v.dot(truc))], -truc, "Than"))
         for ten, diem, huong, dich in cap:
             if dich not in bvh or not diem:
                 continue
-            k = _khe(diem, huong, bvh[dich])
+            k = _khe(diem, huong, bvh[dich], gan_nhat=(ten == "Dau-Than"))
             if k is None or k > nguong:
                 roi.append((r.name, ten, None if k is None else round(k, 3)))
     return {"roi": roi}
@@ -222,10 +243,33 @@ def _tu_thu():
     _, _, _, dau = nguoi("F_DauTruot", 5)                      # đầu trượt 25 cm ra trước
     dau.location.y -= 0.25
 
-    kq = run(["A_", "B_", "C_", "D_", "E_", "F_"])
+    # G, H: cổ lọt sâu 1,5 cm trong đầu, thân + cổ + đầu gắn cứng rồi cúi 21° (+ gật 8°) và 35° quanh hông: đúng
+    # (trước vá _ban: báo khe giả 2,4 và 1,5 cm, luồng tập 4 18/12/2026)
+    for ten_, cui, gat in (("G_Cui21Gat8", 21, 8), ("H_Cui35", 35, 0)):
+        _, th, co, dau = nguoi(ten_, 6 if cui == 21 else 7)
+        dau.location.z -= 0.05                                   # đáy đầu thấp hơn đỉnh cổ 1,5 cm
+        bpy.context.view_layer.update()
+        for o in (co, dau):
+            mw = o.matrix_world.copy(); o.parent = th; o.matrix_world = mw
+        if gat:
+            goc = co.matrix_world.translation.copy()
+            for o in (co, dau):
+                mw = o.matrix_world.copy()
+                from mathutils import Matrix
+                R = Matrix.Translation(goc) @ Matrix.Rotation(math.radians(gat), 4, 'X') @ Matrix.Translation(-goc)
+                o.matrix_world = R @ mw
+        th.rotation_euler.x = math.radians(cui)
+
+    # I, K: không cổ (luật 17–18/12): đầu đặt thẳng lên thân thì đúng; đầu hở 3 cm trên thân thì lỗi
+    for ten_, ho in (("I_KhongCoLien", 0.0), ("K_KhongCoHo", 0.03)):
+        _, _, co, dau = nguoi(ten_, 8 if ho == 0 else 9)
+        bpy.data.objects.remove(co)
+        dau.location.z = HIP + TH + HH / 2 + ho
+
+    kq = run(["A_", "B_", "C_", "D_", "E_", "F_", "G_", "H_", "I_", "K_"])
     r = kq[sc.frame_current]["roi"]
     ten = {a for a, _, _ in r}
-    assert ten == {"D_NghiengTamDau", "E_ThanCui", "F_DauTruot"}, r
+    assert ten == {"D_NghiengTamDau", "E_ThanCui", "F_DauTruot", "K_KhongCoHo"}, r
     assert any(a == "E_ThanCui" and c == "Co-Than" for a, c, _ in r), r
     assert any(a == "D_NghiengTamDau" and c == "Co-Dau" and k and k > NGUONG for a, c, k in r), r
     print("@@TU_THU OK", flush=True)

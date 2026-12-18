@@ -5,7 +5,7 @@ Kiểu avatar Roblox: thân khối bo tròn, đầu trụ tròn, tóc là khối
 áo có nếp + viền. Mặt vẽ bằng numpy (mắt oval đen có điểm sáng, lông mày tách rời phía trên, miệng nhỏ).
 Dùng: import từ script khung mẫu sau khi đã import dung_set_cau40 as S.
 """
-import bpy, math, os, random
+import bpy, math, os, random, re
 import numpy as np
 from mathutils import Vector, Matrix
 import dung_set_cau40 as S
@@ -69,15 +69,10 @@ def _rrect(cx, cy, hx, hy, r):
     qx = np.abs(_xx - cx) - hx + r; qy = np.abs(_yy - cy) - hy + r
     return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
 
-def make_face(name, kind="thuong", brow_col=(0.05, 0.035, 0.03), eye_col=(0.025, 0.02, 0.025),
-              brow_thick=0.024, eye_w=0.047, eye_h=0.08, eye_dx=0.135, eye_y=0.47, mouth_dy=0.0, mouth_s=1.0,
-              lashes=False, lip_col=None, blush=0.0, nep=0.0, chop=False):
-    img = np.zeros((FS, FS, 4), np.float32)
-    eye_w0, eye_h0 = eye_w, eye_h
+def _tham_so_bc(ek, eye_w, eye_h, blush):
+    """tham số mắt, lông mày theo biểu cảm (tách khỏi make_face để chuyển dần giữa hai biểu cảm)"""
     lid, lid_slope, eyes = None, -0.35, "open"
     tears = sweat = hatch = False
-    ek, mk = kind.split("+", 1) if "+" in kind else (kind, kind)
-    if "+" in kind and ek in KIEU_RO: mouth_s *= 1.2          # nói khi đang biểu cảm mạnh: miệng mở to hơn
     ps, pdx, pdy, bk, basym = 0.42, 0.0, 0.0, 1.0, {}         # con ngươi (tỉ lệ, lệch), độ đậm lông mày, lông mày lệch
     gloom = sweat2 = suoi = dong_le = gian_mark = False
     if ek == "thuong":
@@ -169,6 +164,62 @@ def make_face(name, kind="thuong", brow_col=(0.05, 0.035, 0.03), eye_col=(0.025,
         blush = max(blush, 0.8)
     else:
         btilt, barch, by = 0.0, 0.01, 0.645
+    return dict(btilt=btilt, barch=barch, by=by, eye_w=eye_w, eye_h=eye_h, lid=lid, lid_slope=lid_slope, eyes=eyes,
+                tears=tears, sweat=sweat, hatch=hatch, blush=blush, ps=ps, pdx=pdx, pdy=pdy, bk=bk, basym=basym,
+                gloom=gloom, sweat2=sweat2, suoi=suoi, dong_le=dong_le, gian_mark=gian_mark)
+
+
+BUOC_CHUYEN = 4      # số bước chuyển giữa hai biểu cảm (ảnh ~1, ~2, ~3); 6 khung ở 24 khung/giây
+_LIEN = ("btilt", "barch", "by", "eye_w", "eye_h", "lid_slope", "blush", "ps", "pdx", "pdy", "bk")
+
+
+def _tron_bc(P, Q, t):
+    """trộn hai bộ tham số: số trôi dần (lông mày, độ mở mắt, con ngươi), thứ rời (kiểu mắt, nước mắt, mồ hôi)
+    đổi ở giữa; kiểu mắt khác nhau thì bước giữa khép mi (chớp che bước đổi mắt)"""
+    R = dict(P if t < 0.5 else Q)
+    for k in _LIEN:
+        R[k] = P[k] + (Q[k] - P[k]) * t
+    la, lb = (1.1 if P["lid"] is None else P["lid"]), (1.1 if Q["lid"] is None else Q["lid"])
+    R["lid"] = la + (lb - la) * t
+    if R["lid"] > 1.05: R["lid"] = None
+    R["basym"] = {s_: tuple(P["basym"].get(s_, (0.0, 0.0))[j] * (1 - t) + Q["basym"].get(s_, (0.0, 0.0))[j] * t for j in (0, 1))
+                  for s_ in set(P["basym"]) | set(Q["basym"])}
+    R["chop"] = P["eyes"] != Q["eyes"] and 0.3 < t < 0.7
+    return R
+
+
+def make_face(name, kind="thuong", brow_col=(0.05, 0.035, 0.03), eye_col=(0.025, 0.02, 0.025),
+              brow_thick=0.024, eye_w=0.047, eye_h=0.08, eye_dx=0.135, eye_y=0.47, mouth_dy=0.0, mouth_s=1.0,
+              lashes=False, lip_col=None, blush=0.0, nep=0.0, chop=False):
+    img = np.zeros((FS, FS, 4), np.float32)
+    eye_w0, eye_h0 = eye_w, eye_h
+    lid, lid_slope, eyes = None, -0.35, "open"
+    tears = sweat = hatch = False
+    # tên kiểu: <biểu cảm>[~<biểu cảm sau>~<bước>][@g<liếc>b<nhướng>][+<miệng>] (18/12/2026: chuyển dần, mặt sống)
+    ek, mk = kind.split("+", 1) if "+" in kind else (kind, None)
+    song_g, song_b = 0, 0
+    if "@" in ek:
+        ek, sg_ = ek.split("@", 1)
+        m_ = re.match(r"g(-?\d+)b(-?\d+)", sg_)
+        if m_: song_g, song_b = int(m_.group(1)), int(m_.group(2))
+    chuyen = None
+    if "~" in ek:
+        a_, b_, k_ = ek.split("~")
+        chuyen = (a_, b_, int(k_) / BUOC_CHUYEN)
+        ek = a_ if chuyen[2] < 0.5 else b_
+    if mk is None: mk = ek
+    if "+" in kind and ek in KIEU_RO: mouth_s *= 1.2          # nói khi đang biểu cảm mạnh: miệng mở to hơn
+    P_ = _tham_so_bc(ek, eye_w, eye_h, blush)
+    if chuyen is not None:
+        P_ = _tron_bc(_tham_so_bc(chuyen[0], eye_w, eye_h, blush), _tham_so_bc(chuyen[1], eye_w, eye_h, blush), chuyen[2])
+        chop = chop or P_["chop"]
+    (btilt, barch, by, eye_w, eye_h, lid, lid_slope, eyes, tears, sweat, hatch, blush, ps, pdx, pdy, bk, basym,
+     gloom, sweat2, suoi, dong_le, gian_mark) = (P_[k] for k in ("btilt", "barch", "by", "eye_w", "eye_h", "lid",
+     "lid_slope", "eyes", "tears", "sweat", "hatch", "blush", "ps", "pdx", "pdy", "bk", "basym", "gloom", "sweat2",
+     "suoi", "dong_le", "gian_mark"))
+    if song_g or song_b:            # mặt sống: liếc mắt (con ngươi), nhướng mày (mỗi nấc 0,8 cm, đầu trong nâng nhẹ)
+        pdx += 0.3 * song_g
+        by += 0.008 * song_b; btilt += 0.01 * song_b
     eye_w = min(eye_w, max(eye_w0, 0.152)); eye_h = min(eye_h, max(eye_h0, 0.15))   # mắt nền đã to: biểu cảm phóng ít thôi
     if eyes == "open":              # mặt thường cũng mắt trắng to viền đen, con ngươi tròn (kiểu avatar Roblox biểu cảm)
         eyes, ps = "trang", max(ps, 0.44)
@@ -405,6 +456,10 @@ def anh_chop(who, kind):
     nm = f"mat_{who}_{kind}__chop"
     return bpy.data.images.get(nm) or make_face(nm, kind, chop=True, **FACE_ARGS[who])
 
+def anh_mat(who, kind):
+    """ảnh mặt theo tên kiểu (kể cả ảnh chuyển "a~b~k", mặt sống "a@g1b0", miệng "+noi_a") — vẽ một lần rồi dùng lại"""
+    return bpy.data.images.get(f"mat_{who}_{kind}") or make_face(f"mat_{who}_{kind}", kind, **FACE_ARGS[who])
+
 def set_face(parts, who, kind):
     """đổi biểu cảm/khẩu hình trên đầu đã dựng (dùng khi diễn lời thoại: thuong ↔ noi_a ↔ noi_o)"""
     im = bpy.data.images.get(f"mat_{who}_{kind}") or make_face(f"mat_{who}_{kind}", kind, **FACE_ARGS[who])
@@ -485,6 +540,7 @@ def m_cloth(name, col, fold_scale=2.2, fold_amt=0.16, rough=0.82, sheen=0.25, di
     n3 = noise_tex(nt, tc.outputs['Object'], weave, 2, 0.4)
     hgt = math_node(nt, 'ADD', crease, math_node(nt, 'MULTIPLY', n3.outputs[0], 0.12))
     L(nt, bump(nt, hgt, 0.22, 0.01), b.inputs['Normal'])
+    m["mau_goc"] = tuple(col)          # màu phẳng đại diện (mau_phang_tay_chan của bộ máy dùng)
     M[name] = m
     return m
 
@@ -512,8 +568,14 @@ def m_plain(name, col, rough=0.6, metal=0.0, emit=None, estr=0.0):
     M[name] = m
     return m
 
+KHONG_AO = True   # anh chốt 17/12/2026: "a ko muốn khối bị loang màu sang nhau" -> mỗi khối một màu phẳng, không tối loang AO
+
+
 def add_ao(m, strength=0.45, dist=0.12):
-    """tối nhẹ chỗ khuất (dưới cổ áo, nách, nếp gấp) -> khối nhân vật có chiều sâu, không phẳng như hộp sơn"""
+    """tối nhẹ chỗ khuất (dưới cổ áo, nách, nếp gấp). TẮT từ 17/12/2026 (KHONG_AO): AO làm màu khối này
+    loang sang khối kia ở chỗ giáp nhau (vai-thân, ống quần-giày), anh chê."""
+    if KHONG_AO:
+        return
     nt = m.node_tree
     b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
     sock = b.inputs['Base Color']

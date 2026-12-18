@@ -86,13 +86,14 @@ Anh bảo "bỏ khu tự trị đi" và "mỗi tập sẽ là 1 nơi khác nhau 
 - **Mỗi tập vẽ thêm nhân vật mới, đa dạng hơn** (anh chốt 17/12/2026: "mỗi chuyện vẽ thêm nhân vật mới đa dạng hơn"):
   - **Chỉ Kay giữ nguyên, mọi nhân vật khác đổi theo từng truyện** (anh chốt 17/12/2026: "nhân vật mỗi truyện thay đổi nhưng Kay thì ko vẫn phải giữ nguyên"). Người thân (bố, mẹ, anh chị, bạn thân) cũng vẽ mới mỗi truyện, vì mỗi tập là một nơi, một thế giới riêng. Không lấy lại ai của tập trước. Tập 2 còn dùng lại Mẹ, cô Ba và thị trưởng của tập 1; từ tập sau thì không.
   - **Kay giữ nguyên tuyệt đối:** tên Kay, 12 tuổi, ngoại hình đúng `HoSoNhanVat.md` mục 3B.1, bộ mặt dán, tỉ lệ người và giọng kể của kênh. Ngoại hình gồm da trắng hồng, tóc đen bồng mái lệch phải, hoodie tím violet, jean than chì, giày trắng sọc tím, túi chéo kaki.
-    - Không đổi áo, tóc, tuổi hay phụ kiện của Kay theo truyện.
+    - Không đổi tóc, tuổi, mặt hay túi chéo của Kay theo truyện. Bộ đồ đổi kiểu theo tập (anh chốt 17/12/2026 23:41: "trang phục thay đổi theo từng tập") nhưng giữ tím violet làm màu chính để khán giả nhận ra Kay.
     - Chỉ những thứ sau được đổi theo truyện: điểm yếu dính với luật, tư thế, biểu cảm, đồ cầm tay.
     - Dựng Kay bằng đúng hàm của tập đã duyệt gần nhất, không chỉnh lại màu. Tập 2: hàm `kay()` trong `tap-2/blender/nhan_vat_tap2.py` (nếu có trên máy), gọi `build_kay` với da `DA_KAY_TRANG` và hoodie tím.
     - Trước khi gửi anh duyệt hình, đặt ảnh Kay tập này cạnh ảnh Kay tập trước. Lệch màu áo, tóc hay da là sửa trước khi gửi.
   - Mỗi tập **ít nhất 3 nhân vật mới** có tên hoặc vai rõ, hợp với nơi của tập (làng chài thì ngư dân, trường thì thầy cô, chợ thì người bán hàng).
   - Nhân vật mới khác nhau rõ, cả với nhau lẫn với người của các tập trước: mỗi cặp khác nhau **ít nhất 3 trong 6 điểm**: tuổi (trẻ con, thanh niên, trung niên, già), dáng (cao, thấp, to, gầy), kiểu tóc, màu tóc, kiểu và màu áo, phụ kiện (mũ, kính, tạp dề, đồng phục, túi).
   - Dân nền: không để 2 người đứng gần nhau trùng cả kiểu tóc lẫn màu áo.
+  - Trang phục mỗi người đổi theo từng tập, giày dép đẹp và hợp bộ đồ, dựng đúng luật mục "Khối nhân vật kiểu Roblox" (không cổ, đồ dính sát khối, tay chân phẳng một khối).
   - Vẫn giữ luật chung: avatar Roblox hiện đại, mặc định da trắng kiểu châu Âu, không mặc trùng màu tím của Kay, không tóc xanh, không tóc cam/đỏ dựng, không đồ truyền thống.
   - Trước khi dựng: thêm hồ sơ từng nhân vật mới vào `HoSoNhanVat.md`. Khi gửi anh duyệt hình, gửi kèm **một ảnh cả dàn nhân vật mới đứng cạnh Kay**.
 - Nhân vật chính phải có rig/keyframe chuyển động rõ ràng (đi bộ, vung tay chân, tương tác) — anh đã chê chuyển động nhẹ "ko thấy di chuyển". Tư thế tĩnh ẩn/hiện chỉ dùng cho nhân vật nền xa.
@@ -162,7 +163,7 @@ Luật:
 2. **Giọng**: tạo giọng, bóp khoảng lặng, đo bằng `cong-cu/do_giong.py` cho tới khi đạt; lấy mốc từng chữ và từng câu từ file giọng.
 3. **Chia cảnh** theo mốc giọng: mỗi câu 2–3 góc máy 1–2 giây, **30–42 lần cắt mỗi phút** (tập 2:10–2:40 khoảng 80–100 góc). Mỗi góc ghi rõ 2 động tác máy và thứ gì đang chuyển động trong khung (mục "Chuyển động camera và nhân vật"). Lên danh sách 10–15 nơi theo lời bình, vật mang chữ cho từng luật và góc cận cho từng đạo cụ chính (mục "Bối cảnh kiểu game Roblox"). Mỗi góc ghi **ai to nhất trong khung**; góc không người chỉ khi là cận biển, cận đạo cụ hoặc cố ý (mục "Người trong khung kiểu kênh mẫu"). Bảng chia cảnh có thêm cột mặt, dấu, hành động, tư thế, cỡ; chấm bằng `cong-cu/soat_chia_canh.py` (mục "Mặt cực, vai phụ và hành động kiểu kênh mẫu").
 4. **Dựng set + ánh sáng** (ban ngày là mặc định, kiểu game Roblox); đo khung mẫu bằng `cong-cu/do_anh_mau.py` (sáng, màu) và `cong-cu/do_boi_canh.py` (tương phản ≥0,20, chi tiết ≥0,21); render ảnh dàn nhân vật mới đứng cạnh Kay (mục "Nhân vật blocky"); dừng cho anh duyệt hình.
-5. **Dựng nhân vật + chuyển động** từng cảnh. Đặt chỗ đứng theo luật khoảng cách ở mục "Chống xuyên và che". **Trước khi render 1080**, soi toàn bộ góc bằng `cong-cu/soi_xuyen.py`, `cong-cu/soi_cham_san.py` (lơ lửng, chìm; mục "Chạm sàn"), `cong-cu/soi_dau_than.py` (đầu rời thân, khe cổ) và `cong-cu/soi_khung_mat.py` (khung 15/50/85% mỗi góc, kể cả người phụ và đạo cụ), rồi **xem ảnh mẫu từng góc bằng mắt, nhìn riêng chân người và đáy vật**, đo người trong khung bằng `cong-cu/do_nguoi_khung.py` (cần 4/4 ĐẠT). Chưa 0 lỗi, hoặc chưa ghi rõ lỗi nào được chấp nhận, thì chưa render. Chạy **soát cuối** (mục "Soát cuối trước khi gửi anh") trên bản 360p cả tập, `soat_cuoi.py kiem` ra ĐẠT rồi mới dừng cho anh duyệt.
+5. **Dựng nhân vật + chuyển động** từng cảnh. Đặt chỗ đứng theo luật khoảng cách ở mục "Chống xuyên và che". **Trước khi render 1080**, soi toàn bộ góc bằng `cong-cu/soi_xuyen.py`, `cong-cu/soi_cham_san.py` (lơ lửng, chìm; mục "Chạm sàn"), `cong-cu/soi_dau_than.py` (đầu rời thân, khe cổ), `cong-cu/soi_doi_mat.py` (thay mặt một nhát, xoay đầu đổi mặt, mặt sượng), `cong-cu/soi_khoi.py` (tay, chân bẻ khúc, màu loang), `cong-cu/soi_giat.py` (người giật, vọt lên rồi rơi như lag, đo từng khung), `cong-cu/soi_cam_do.py` (đồ lời kể nhắc phải có, đồ cầm phải trong tay, không giơ tay cầm không khí) và `cong-cu/soi_khung_mat.py` (khung 15/50/85% mỗi góc, kể cả người phụ và đạo cụ), rồi **xem ảnh mẫu từng góc bằng mắt, nhìn riêng chân người và đáy vật**, đo người trong khung bằng `cong-cu/do_nguoi_khung.py` (cần 4/4 ĐẠT). Chưa 0 lỗi, hoặc chưa ghi rõ lỗi nào được chấp nhận, thì chưa render. **Công cụ phải chạy thật trên cả tập, không soát bằng mắt thay**: lưu nhật ký `--soi` cả tập (vd `render/quay/soi.log`) rồi chạy `soat_cuoi.py log <nhật ký> --so-goc <tổng>`, ghi "sạch X/Y" vào mục `SO_LOG` (bài học 18/12/2026: bản Studio tập 5 chỉ soát 3 khung mỗi góc bằng mắt, lọt người lơ lửng giây 64, bụi xuyên người, màu loang). Dựng bằng công cụ khác Blender (Roblox Studio) thì vẫn phải dựng lại cảnh trong Blender bằng bộ máy để soi, hoặc viết công cụ đo tương đương cho công cụ đó; chưa có nhật ký thì chưa gửi anh. Chạy **soát cuối** (mục "Soát cuối trước khi gửi anh") trên bản 360p cả tập, `soat_cuoi.py kiem` ra ĐẠT rồi mới dừng cho anh duyệt.
 6. **Render** (Blender) + phụ đề theo mốc từng chữ; render thử, sửa lỗi; chấm chuyển động và nhịp cắt bằng `cong-cu/do_chuyen_dong.py` (cần **8/8** ĐẠT, anh chốt 17/12/2026); chấm độ tối cả tập bằng `cong-cu/do_anh_mau.py --dem video.mp4 --theo-giay`; chấm phụ đề bằng `cong-cu/phu_de_cum.py kiem`.
 7. **Ghép và xuất**: lời bình + nhạc + tiếng động trong CapCut, 1080×1920. Nhạc dưới giọng khoảng 12 dB, tiếng động nhường giọng (mục "Âm thanh"); đo bằng `cong-cu/do_tieng.py nhac` và `soat`. Bão hòa trung vị cả tập >0,47 thì hạ bằng `eq=saturation` lúc ghép (mục "Người trong khung kiểu kênh mẫu"). **Xuất đúng fps lúc render**: Blender render 24fps thì xuất 24fps. Render 24 mà xuất 30 thì hình bị giật nhịp.
 8. **Soát cuối bản ghép** (mục "Soát cuối trước khi gửi anh") trên bản 1080 đã ghép: `soat_cuoi.py kiem` ra ĐẠT mới gửi anh xem.
@@ -186,15 +187,18 @@ Anh hỏi "skill này có soát đc hết lỗi ko a muốn bản e gửi a ko �
 | Mã | Nhìn gì | Anh bắt ở |
 |---|---|---|
 | SAN | Người hoặc vật lơ lửng, chân lún như cụt chân, ngồi nổi trên ghế, nằm nổi trên giường, đứng trên mặt nước, hai người ngập nước không đều | Tập 5, Mẹ tập Cây Cầu |
-| XUYEN | Người xuyên người, tay xuyên cửa, tường, cột, đạo cụ; đồ cầm lún vào ngực | Cây Cầu |
+| XUYEN | Người xuyên người, tay xuyên cửa, tường, cột, đạo cụ; đồ cầm lún vào ngực; nằm xuyên võng, chân xuyên bụi cây, phao; cây xuyên cây | Cây Cầu, tập 5 (18/12) |
 | CHE | Người đang nói hoặc làm việc chính bị che; tay che mặt | Cây Cầu, tập 4 |
 | MAT | Mặt quá nhỏ hoặc bị che, mặt phẳng không đọc được cảm xúc, mặt không hợp lời | Tập 4 (17/12) |
+| DOIMAT | Mặt thay một nhát như bóc mặt này dán mặt kia; xoay đầu để đổi mặt; mắt, lông mày nhảy khi nói; mặt sượng đứng im, lời có cảm xúc mà mặt không đổi. Đo kèm `soi_doi_mat.py` | Tập 5 (17/12, 18/12) |
+| GIAT | Người giật như lag: vọt lên rồi rơi, nhún giật khi đi, nhảy cóc giữa hai khung. Xem chạy cả góc, không chỉ ảnh mẫu; đo kèm `soi_giat.py` | Tập 5 giây 15–17 (18/12) |
+| KHOI | Lộ cổ hoặc khe đầu–thân; váy, áo, giày thò ra ngoài khối; tóc bay ra như tóc giả; đứng im mà lắc lư; tay bẻ khuỷu, chân gập gối khi đi, ngồi; màu loang giữa áo, quần, giày (vệt tối chỗ giáp khối); tay quá 2 màu (tay áo, da) hoặc có vệt, vân; chân quá quần + giày (váy: váy + da + giày). váy bị chia đôi thành hai ống. Đo kèm `soi_khoi.py` | Tập 5 (17/12) |
 | KHUNG | Đầu tràn mép, mép cắt mắt hoặc miệng, phụ đề đè mặt | Cây Cầu |
 | THAN | Đầu rời thân, khe cổ lộ khi nghiêng, ngửa hoặc cúi, thân tách khỏi chân, mất tay chân. Đo kèm `soi_dau_than.py` | Tập 5 (lọt cả bảng soát 17/12) |
 | TUTHE | Tư thế cứng hoặc kỳ cục, đứng thẳng tay buông, chuyển động lố (nhảy, xoay vòng, vẫy), đồ của tư thế ngồi đi theo người đang đi | Bù nhìn, Cây Cầu, tập 4 |
 | MAY | Máy quay chui vào đá, tường, đồ, khói; vật sát ống kính nhòe thành cục | Tập 4, tập 5 |
 | CHU | Chữ hoặc biển bị vật đâm xuyên, bị che, sai chữ, không đọc được cỡ điện thoại; đồ của Kay không ghi tên Kay | Tập 2, 17/12 |
-| KHOP | Lời đang nói tới gì thì khung phải thấy cái đó (người, đạo cụ, con số, biển); không thiếu đạo cụ | 17/12 |
+| KHOP | Lời đang nói tới gì thì khung phải thấy cái đó (người, đạo cụ, con số, biển); không thiếu đạo cụ; lời nói cầm, giơ, mượn đồ thì đồ nằm trong tay; giơ tay mà tay không là cầm không khí. Đo kèm `soi_cam_do.py` | 17/12, tập 5 (18/12) |
 | LIENTUC | Đạo cụ, áo, tóc, mũ, chỗ đứng đổi vô lý giữa hai góc; người hoặc vật tự biến mất, tự hiện | Hồ sơ nhân vật |
 | SANG | Góc tối, bệt màu, nhân vật chìm vào nền, da đỏ gay | Cây Cầu, ảnh kênh |
 
@@ -263,6 +267,10 @@ Phần cả video (cũng trong bảng): đủ số đo đạt ở bảng tiêu c
 | Chạm sàn | Mọi người và vật trong khung chạm đúng mặt đỡ ±2 cm (sàn, đất, bậc, mái, mặt ghế, giường, bàn) ở khung 15/50/85% mỗi góc, kể cả người phụ, người qua đường và đạo cụ. Người ngồi, nằm: đáy đùi hoặc thân chạm mặt ghế, giường. Chỉ được hở khi cố ý (đang nhảy, rơi, bay, treo, đang cầm trên tay) và phải ghi rõ trong bảng soát. | `cong-cu/soi_cham_san.py` (mục "Chạm sàn") + xem ảnh mẫu |
 | Soát cuối | Bảng soát mọi góc × mọi lỗi anh từng bắt: 0 ô trống, 0 lỗi, đủ mục cả video. Bắt buộc trước mọi lần gửi anh và trước render 1080. | `cong-cu/soat_cuoi.py kiem` (mục "Soát cuối trước khi gửi anh") |
 | Đầu liền thân | Không nhân vật nào hở khe cổ–đầu hay cổ–thân >1,2 cm ở khung 15/50/85% mỗi góc, đo sau khi áp tư thế, nghiêng/gật đầu và lớp cử động "sống". | `cong-cu/soi_dau_than.py` (mục "Đầu liền thân") |
+| Đổi mặt | Biểu cảm đổi ngay trong góc theo lời, chuyển dần ~0,25 s (khung `~`), không thay một nhát, không xoay đầu; mặt to không đứng y nguyên quá 3 giây (liếc, nhướng mày); khi nói chỉ đổi miệng. | `cong-cu/soi_doi_mat.py` (mục "Biểu cảm đổi tự nhiên ngay trong góc") |
+| Không giật | Mọi nhân vật, kể cả vai phụ, ở mọi khung: không vọt lên rồi rơi (>2 cm), không nhảy cóc (>25 cm/khung), không nhún giật khi đi (đổi chiều ≥4 lần/8 khung, >1 cm). | `cong-cu/soi_giat.py` (mục "Người không giật, không lag") |
+| Đồ trong lời | Đồ lời kể nhắc có trong khung; lời nói cầm, giơ, mượn đồ thì đồ nằm trong tay (≤10 cm); không giơ tay cầm không khí. | `cong-cu/soi_cam_do.py` (mục "Đồ lời kể nhắc phải có, phải nằm trong tay") |
+| Khối nhân vật | Không cổ (đầu chạm thân ≤0,5 cm); quần áo, váy, giày không thò ra khối >0,5 cm; tóc giữ khối như cũ nhưng ngồi đúng tâm đầu (lệch ≤4 cm), không hở. Tay, chân mỗi bên một khối thẳng mọi khung (khuỷu, gối lệch ≤2°), đi bằng đung đưa cả chân từ hông; tay đúng 2 màu phẳng (tay áo, da), chân 2 màu (quần, giày) hoặc 3 khi mặc váy/quần đùi (váy, da, giày); không vân, vệt, không nút AO hay trộn màu làm loang sang khối bên. | `cong-cu/soi_khoi.py` (mục "Khối nhân vật kiểu Roblox") |
 | Phụ đề | Tâm ở 65–72% chiều cao; 1–3 chữ mỗi cụm; chữ thường, trắng đậm viền đen; con số và từ mấu chốt tô đỏ; lệch so với giọng ≤0,1 s. Không bao giờ đốt nguyên câu. | `cong-cu/phu_de_cum.py kiem phu_de.ass` (mục "Phụ đề đốt sẵn") |
 | Khung mặt | Cận mặt nhiều (≥1/6 số góc, đầu rộng ≥1/4 khung) nhưng đầu không tràn mép trái/phải (bị cắt ≤15%); vùng mắt–miệng không bị mép trên/dưới cắt và không chạm dải phụ đề 60–76% chiều cao. | `cong-cu/soi_khung_mat.py` (mục "Camera đạo diễn + timeline") |
 | Người trong khung | Người cao từ nửa khung trở lên ≥40% thời lượng; góc không người ≤22%, trong đó cảnh trơn (không người, không biển, không đạo cụ) ≤10%; người nhỏ (8–25% khung) ≤12%; không bay drone trên phố trống; ≥1/3 người qua đường có mũ, túi hoặc kính. | `cong-cu/do_nguoi_khung.py tong nguoi.json` (mục "Người trong khung kiểu kênh mẫu") |
@@ -447,6 +455,7 @@ Tên view transform và look (`'Standard'`, `'Medium High Contrast'`, `'High Con
 ### Nhân vật blocky + mặt decal
 
 - Theo "Kiểu nhân vật" ở mục "Nhân vật blocky": đầu/thân/tay/chân là hộp bo cạnh nhẹ theo tỉ lệ avatar Roblox, thân khối lộ rõ; đồ hiện đại kiểu game bằng lớp hộp mỏng hoặc texture áo/quần, tóc mesh kiểu kho avatar; phụ kiện nhận diện + đạo cụ cầm tay theo kịch bản (đuốc có point light).
+- Tay, chân mỗi bên một khối thẳng, mỗi khối một màu phẳng (mục "Khối nhân vật kiểu Roblox").
 - Mặt: ảnh PNG trong suốt kiểu mặt Roblox cổ điển, to, biểu cảm rõ, dán lên mặt trước đầu bằng material decal (UV riêng/shrinkwrap); chuẩn bị bộ mặt thường/sợ/khóc/cười/nhắm mắt và 4 mặt cực `_cuc` (mục "Mặt cực, vai phụ và hành động kiểu kênh mẫu"), đổi ảnh theo cảnh.
 - Tư thế theo cảnh: đặt bản sao nhân vật tại vị trí từng cảnh, ẩn/hiện bằng keyframe `hide_render`; di chuyển ngắn bằng keyframe location/rotation. Nhân vật chính bắt buộc có rig/keyframe chuyển động rõ ràng nhìn thấy ngay; tư thế tĩnh ẩn/hiện chỉ cho nhân vật nền xa.
 
@@ -464,16 +473,21 @@ Anh xem bản 1080 và bắt 3 lỗi: dân xếp hàng xuyên người nhau, kh�
 - Người phụ không cần cho góc nào thì ẩn ở góc đó (`hide_render`), đừng để họ đứng giữa máy và chủ thể.
 
 **Soi bằng số trước khi render** (`cong-cu/soi_xuyen.py`, chạy thử: `blender -b --factory-startup -P cong-cu/soi_xuyen.py -- --tu-thu`):
-- **Xuyên**: mỗi bộ phận của từng nhân vật được so với mọi mesh đang hiện khác bằng BVH overlap trong toạ độ thế giới. Soi ở 15%, 50% và 85% mỗi góc, **sau khi** đã áp chuyển động và biểu cảm. Bàn chân chạm sàn được bỏ qua.
+- **Xuyên**: mỗi bộ phận của từng nhân vật được so với mọi mesh đang hiện khác bằng BVH overlap trong toạ độ thế giới, kèm **độ lún** (cm). Soi ở 15%, 50%, 85% và **mỗi 6 khung** của góc (`@@XUYEN`), **sau khi** đã áp chuyển động và biểu cảm. Soi **cả chân**, chỉ bỏ 3 cm đáy là chỗ chạm sàn. Vật trong `bo_qua` (mặt đỡ: võng, ghế, giường, phao) vẫn bị soi: thân, chân, đầu lún vào sâu > 3 cm là lỗi; chỉ tay được chạm. Đồ đang cầm khai `cam_tay` của góc mới được chồng vào người.
+- **Vật cảnh xuyên nhau** (`soi_xuyen.soi_canh`, dòng `@@XUYEN_CANH`): vật đang hiện trong khung, nhỏ hơn 8 m, không phải đất, đường, nước, đâm vào nhau sâu > 5 cm (cây xuyên cây, bụi cây đâm vào tường). Hai phần của cùng một vật (thân và tán một cây) không tính.
 - **Che**: bắn tia từ camera tới đầu từng nhân vật nằm trong khung. Tia chạm người hoặc vật khác trước thì báo che.
 - Có lỗi thì dò lưới: dịch gốc nhân vật ±0,75 m bước 0,15 m, cộng số chồng ở cả 3 thời điểm, chọn ô 0 chạm gần chỗ cũ nhất; đám đông thì giải lần lượt từng người. Xong soi lại cả góc đó **và các góc dùng chung lớp dựng** (dời một người ở chợ có thể sang chắn đường đi ở góc khác).
 - Cảnh dựng bằng code thì gọi `soi_xuyen.soi(roots, cam=...)` ngay trong vòng lặp góc máy, in ra rồi `continue`, không render. Cả tập 71 góc soi hết khoảng 3–4 phút.
+
+**Bài học tập 5 (18/12/2026)**: bản 360p qua hết bảng soát mà anh vẫn bắt "cây xuyên nhau, nằm xuyên võng, bụi cây xuyên chân". Lý do: `soi_xuyen` chỉ soi 3 khung mỗi góc, cố ý bỏ chân, và bỏ hẳn vật trong `bo_qua` (võng). Nay soi mỗi 6 khung, đo độ lún, soi chân và mặt đỡ như trên.
 
 **Khi anh gửi ảnh chụp màn hình không kèm chữ**: soi xuyên và che ở đúng khung đó trước, rồi mới đoán lỗi khác. Lần này em đoán "tua rơm che mắt Mẹ", trong khi lỗi thật là tay Mẹ xuyên cửa, nên phải sửa hai lần.
 
 ### Chạm sàn: không ai, không vật nào lơ lửng (bài học tập 5, 17–18/12/2026)
 
 Tập 5 render 1080 xong, qua hết `soi_xuyen`, `soi_khung_mat`, `do_nguoi_khung` mà anh vẫn bắt: "có nhiều người và vật bị lơ lửng". Lý do: skill chưa có bước nào đo khe giữa chân và mặt đất, còn `soi_xuyen` cố ý bỏ qua bàn chân. Lỗi lơ lửng hay gặp: đặt người theo cao độ một chỗ rồi dời sang chỗ khác cao thấp khác (đường thấp hơn vỉa hè 15 cm, bậc cửa, mái, tầng nhà), nhân vật co giãn hay nhún không giữ chân ở mặt đất, người ngồi nằm canh theo bbox cả người, đạo cụ đặt tay theo mắt.
+
+Bản Studio tập 5 (18/12) lại lọt "nhân vật áo hồng lơ lửng" ở giây 64: chỉ soi 3 khung mẫu, người lơ lửng giữa hai khung mẫu không bị đo, và vai phụ dựng riêng trong tập không nằm trong danh sách nhân vật. Nay bộ máy soi chạm sàn **mỗi 6 khung** (dòng `@@SAN6`) và **tự tìm mọi nhân vật** trong cảnh (gốc có con `_Than` + `_Dau`, in `@@NGUOI <góc> <số người>`).
 
 **Luật:**
 - Người đứng: đế giày chạm mặt đỡ ±2 cm. Người đang bước: ít nhất một chân chạm.
@@ -510,6 +524,88 @@ Bản 360p tập 5 đã qua bảng soát cuối ĐẠT mà anh vẫn bắt: "t�
 - Vành trên của cổ bắn tia lên đầu, vành dưới bắn tia xuống thân; khe lớn nhất >1,2 cm thì báo `ROI` (đầu trượt hẳn khỏi cổ thì báo "không chạm"). Không có cổ thì đo đáy đầu với thân.
 - Ở khung 15/50/85% mỗi góc, **sau khi** áp tư thế và mọi lớp cử động. Bộ máy `mau-tap-2` gọi sẵn trong `--soi`, in dòng `@@DAU`. Tập 2 (đã đăng) soi cả 102 góc: 0 lỗi, tư thế gốc khe 0.
 - Chưa 0 dòng `@@DAU` thì chưa gửi anh, chưa render. Xác nhận lỗi bằng tiến trình riêng từng góc như chạm sàn.
+
+### Biểu cảm đổi tự nhiên ngay trong góc (anh chốt 18/12/2026, thay luật 17/12)
+
+Anh chê ba lần, mỗi lần một kiểu sai:
+- 17/12: "m chuyển mặt kiểu gì đấy như là m thay mặt vậy", "sao m chuyển mặt t thấy cả m cắt ra thay vào vậy" (thay ảnh mặt một nhát).
+- 17/12 23:41: "biểu cảm khuôn mặt ko đc xoay xoay như thay mặt mà phải làm biểu cảm giống như thật ko xoay mặt" (xoay đầu để che lúc thay).
+- 18/12 02:59: "biểu cảm bị sượng ... m ko cho thay đổi biểu cảm à lúc thay thì lại xoay mặt lúc bảo sửa thì để sẵn mặt chỉ để im". Luật cũ "mỗi góc một biểu cảm, đổi ở điểm cắt" làm mặt đứng im, **bỏ**.
+
+**Luật:**
+- Biểu cảm đổi **ngay trong góc**, đúng chữ, đúng hành động làm đổi cảm xúc. Câu có nhiều cảm xúc thì một góc có nhiều biểu cảm, mỗi lần đổi cách nhau ≥0,8 giây.
+- Đổi bằng **chuyển dần** khoảng 0,25 giây (6 khung, 3 bước giữa):
+  - Lông mày, độ mở mắt, con ngươi trôi dần.
+  - Kiểu mắt khác nhau (mắt tròn sang mắt cười ^ ^) thì bước giữa mi khép lại như nheo.
+  - Miệng đổi ở giữa.
+  - Không thay ảnh một nhát, không xoay đầu hay quay lưng để che.
+- **Mặt luôn sống**: mặt to trong khung không giữ y nguyên quá 3 giây. Liếc mắt sang bên vài lần mỗi góc, nhướng mày theo nhịp khi nói. Chỉ một nấc nhỏ, không đổi biểu cảm, không lắc đầu.
+- Khi nói chỉ đổi miệng (`<nền>+noi_a`, `<nền>+noi_o`), giữ mắt và lông mày.
+- Biểu cảm phải đúng cảm xúc lời đang kể, rõ, to như mặt kênh mẫu (mục "Mặt cực, vai phụ và hành động kiểu kênh mẫu").
+
+**Làm sao có ảnh chuyển**: mặt phải **vẽ bằng tham số** (lông mày nghiêng, cao, cong; mắt rộng, cao, mí; con ngươi), để vẽ được bước giữa.
+- `mau-tap-2/lib/nhan_vat_cau40.py`: `make_face` đọc tên kiểu `<trước>~<sau>~<k>` (bước k = 1..3, `BUOC_CHUYEN = 4`), `<kiểu>@g<liếc>b<nhướng>` (mặt sống) và `+<miệng>`. `anh_mat(who, kiểu)` vẽ một lần rồi dùng lại.
+- Bộ mặt PNG vẽ sẵn (bộ v2 trên máy anh) phải sinh thêm ảnh bước giữa theo đúng quy ước tên đó, hoặc chuyển sang vẽ bằng tham số.
+- `mau-tap-2` (dong_co_tap2.py):
+  - `mat_doi(r, u, trước, mốc, sau)`: đặt `mốc` đúng chữ trong lời (tiến độ góc 0..1), bộ máy tự chuyển dần quanh mốc.
+  - `mat_chuoi(r, u, ["lo", (0.3, "ngac_nhien"), (0.7, "cuoi")])`: nhiều biểu cảm trong một góc.
+  - `MAT_SONG = True`: lớp mặt sống trong SONG.
+  - Đừng viết `mat(r, "a" if u < x else "b")`.
+
+**Soi bằng số trước khi render** (`cong-cu/soi_doi_mat.py`, chạy thử: `python cong-cu/soi_doi_mat.py --tu-thu`): đọc tên ảnh mặt ở **từng khung**.
+- `LO`: nền đổi mà không có khung chuyển `~` ở giữa (sau 2 khung đầu góc), tức thay một nhát.
+- `QUAY`: trong lúc chuyển, mặt quay khỏi máy thêm >25°, tức xoay đầu để đổi mặt. Máy chỉ thấy gáy thì không xét.
+- `DUNG`: mặt cao ≥6% khung giữ y nguyên một trạng thái >3 giây (không tính miệng, chớp), tức mặt sượng.
+- `NHIEU`: hai lần đổi cách nhau <0,8 giây.
+
+Bộ máy `mau-tap-2` gọi sẵn trong `--soi`, in dòng `@@MAT`. Chưa 0 dòng `@@MAT` thì chưa gửi anh, chưa render.
+
+### Người không giật, không lag (anh bắt 18/12/2026)
+
+Anh xem bản thử tập 5: "giây 15 đến 17 nhân vật nữ bị lag à mà giật giật len trời xong lại rơi xuống như bị lag". Ảnh mẫu 15/50/85% không thấy lỗi này vì nó chỉ dài vài khung, nên phải đo vị trí thân **từng khung**.
+
+- Thân không được vọt lên rồi rơi, không nhún giật khi đi, không dời chỗ đột ngột. Người đi giữ độ cao đều (kiểu Roblox: chân đung đưa, thân không nhún).
+- Không tự bắn tia chạm sàn cho chân từng khung, không bù độ cao theo pha bước: hai cách đó bật qua lại giữa vỉa hè, bậc thềm, mép đồ và làm người giật. Mặt đỡ đổi độ cao thì cho người bước lên dần.
+- Đo bằng `cong-cu/soi_giat.py` (chạy thử `python cong-cu/soi_giat.py --tu-thu`): `VOT` thân nhô hoặc thụt >2 cm so với hai khung kề rồi trở lại; `NHAY_COC` dời >25 cm trong một khung; `RUNG` cao độ đổi chiều ≥4 lần trong 8 khung với biên độ >1 cm. Khung đầu góc (điểm cắt) không tính; góc khai `bay` bỏ qua người đó. Bộ máy `mau-tap-2` gọi sẵn trong `--soi`, in dòng `@@GIAT`. Chưa 0 dòng `@@GIAT` thì chưa gửi anh, chưa render. Lỗi báo ra thì chạy lại riêng góc đó (`--soi --chi <góc>`) để xác nhận rồi mới sửa.
+
+### Đồ lời kể nhắc phải có, phải nằm trong tay (anh bắt 18/12/2026)
+
+Anh xem bản 360p tập 5: lời kể nói tới cây thước mà "tay có cầm thước đâu"; lời "tấm bạt to" mà Kay giơ tay không ("bạt đâu, kinh không khí à").
+
+- Lời của góc nhắc đồ gì thì khung phải thấy đồ đó. Lời có động từ cầm nắm (cầm, giơ, mượn, đưa, căng, kéo, vác, ôm...) thì đồ phải nằm trong tay người.
+- Không giơ tay hay đưa tay ra mà bàn tay không chạm gì (cầm không khí). Cử chỉ thật như vẫy, chỉ, chào thì góc khai `tay_khong`.
+- Mỗi tập khai `DO_VAT` (dong_co_tap2.py, tập ghi đè): chữ trong lời → tiền tố tên object, ví dụ `{"thước": ("Thuoc", True), "võng": "Vong", "cân": None}` (True: phải cầm trong tay khi lời nhắc; None: chữ đó không phải đồ ở tập này).
+- Đo bằng `cong-cu/soi_cam_do.py` (chạy thử `blender -b --factory-startup -P cong-cu/soi_cam_do.py -- --tu-thu`), lấy chữ của góc từ mốc từng chữ của giọng, đọc mỗi 6 khung: `DO_VANG` lời nhắc đồ mà khung không thấy (quá nửa số khung mẫu); `DO_ROI` đồ phải cầm mà không ở tay ai (đầu bàn tay cách đồ > 10 cm); `TAY_KHONG` tay giơ/đưa ra > 60° mà cách mọi vật > 12 cm; `THIEU_DO` lời có chữ chỉ đồ thông dụng mà tập chưa khai `DO_VAT`. Bộ máy `mau-tap-2` gọi sẵn trong `--soi`, dòng `@@DO`. Chưa 0 dòng `@@DO` thì chưa gửi anh.
+
+### Khối nhân vật kiểu Roblox: không cổ, tay chân một khối, đồ dính người, màu phẳng không loang (anh chốt 17/12/2026)
+
+Anh xem tập 5 và đòi: **"a muốn làm tay như video của kênh mẫu một khối thôi ko bẻ nữa"**, **"sửa lại dáng đi cũng giống kênh mẫu kiểu roblox ý ko gập chân"**, **"a ko muốn khối bị loang màu sang nhau"** ("màu của mình bị loang, kênh mẫu thì ko"). Avatar của kênh mẫu là khối Roblox: mỗi tay, mỗi chân một khối thẳng, mỗi khối một màu phẳng, ranh giới màu sắc.
+
+Anh chốt bản đầy đủ 17/12/2026 23:41 (ảnh mẫu kiểu kênh mẫu: đầu đặt thẳng lên thân, tay chân khối thẳng, quần áo là màu trên khối):
+1. "ko có cổ đầu dình liền vào thân, tay chân liền khối ko bẻ công gập, về trang phục phải dính liền thân kể cả váy ko lộ ra ngoài thân"
+2. "màu của bộ phận này ko đc loang vào bộ phận khác cái này a rất ghét"
+3. "tay chân ko đc có vân phải phẳng lỳ"
+4. biểu cảm không xoay mặt, chuyển tự nhiên ngay trong góc (mục "Biểu cảm đổi tự nhiên ngay trong góc"); "tóc các thứ trên khuôn mặt phải đúng mẫu" (23:51 đính chính: tóc giữ như cũ, không dính vào đầu, chỉ không bay lệch)
+5. "giầy dép phải làm đẹp 1 tý, trang phục thay đổi theo từng tập"
+6. "khi nhân vật đứng im không làm gì thì đừng cử động đừng thái quá cho tự nhiên hơn"
+
+**Luật:**
+- **Không cổ, đầu liền thân:** giữ đầu như cũ, chỉ bỏ đoạn cổ; đáy đầu đặt đúng lên mặt trên thân (vai), không lún vào áo, không khe (anh 18/12/2026 00:01: "đầu sao lại chèn vào áo có nghĩa là như kiểu cũ chặt phần cổ dán vào thân").
+- **Trang phục dính sát khối người:** áo, quần, váy, bo tay áo, cổ áo, nơ, giày chỉ là màu trên mặt khối (hoặc lớp mỏng nằm trong mép khối ≤0,5 cm). Không váy xòe, không vạt áo, không giày to thò ra ngoài khối chân. **Váy vẫn phải nhìn ra là váy** (anh 23:56–23:59: "như cũ đẹp hơn", "a muốn nó dính vào người nhưng mà vẫn phải nhìn ra váy"): váy là một lớp mỏng ≤0,5 cm ôm hông và nửa trên khối chân (như váy kẻ của kênh Ry), gấu váy ngang thẳng tạo nét rõ, màu váy khác hẳn màu da chân và giày; được có họa tiết in (kẻ ô, chấm) trên vùng váy. Đồ đội đầu, kính, túi chéo (nhận diện Kay) là phụ kiện, được nằm ngoài.
+- **Tóc giữ như cũ, ngồi đúng trên đầu:** giữ khối tóc 3D kiểu kho avatar như trước (anh đính chính 23:51: "a vẫn muốn tóc như cũ ko dính vào đầu và ko có cổ"), không ép dẹt vào đầu. Chỉ cần tóc ngồi đúng tâm đầu, không lệch như tóc giả đội lệch, không hở khỏi đầu, đúng kiểu tóc của hồ sơ nhân vật mọi góc.
+- **Giày dép đẹp:** là vùng màu đáy khối chân cao 10–13 cm, mép trên thẳng sắc; màu hợp bộ đồ (trắng, đen, nâu da, màu nhấn của trang phục), mỗi nhân vật một kiểu màu, không để giày xám xịt hay lẫn màu quần. Sandal, dép: da chân lộ ở phần trên đáy, quai một màu.
+- **Trang phục đổi theo từng tập:** mỗi tập mỗi người một bộ đồ mới hợp nơi và truyện (đồng phục, áo mưa, đồ ngủ, đồ lễ...), ghi vào hồ sơ nhân vật tập đó. Kay đổi kiểu đồ theo tập nhưng giữ màu tím violet làm màu chính để khán giả nhận ra (mặt, tóc, túi chéo giữ nguyên).
+- **Đứng im thì gần như yên:** người không nói, không làm việc gì chỉ thở và chớp mắt, đầu nhích rất nhẹ (≤3°), không đung đưa tay, không lắc người. Chuẩn chuyển động 8/8 phải đạt bằng máy quay và hành động có chủ đích (đi, chỉ, cầm, quay sang nhìn), không bằng lắc người đứng yên.
+- **Tay một khối:** không bẻ khuỷu. Mọi động tác (chỉ, vẫy, ôm đầu, cầm đồ, nghe điện thoại) làm bằng xoay cả tay từ vai. Dựng tay mỗi bên một khối liền thì tốt nhất; bộ cũ có cẳng tay rời thì để khuỷu = 0 mọi khung.
+- **Chân một khối, đi kiểu Roblox:** không gập gối. Đi = cả chân đung đưa từ hông (khoảng ±30°), hai tay vung ngược chân; người hạ xuống đúng bằng phần bàn chân nhấc lên để chân trụ luôn chạm sàn (không lơ lửng). Ngồi = đùi và cẳng chân cùng chĩa thẳng ra trước như ngồi trong game Roblox.
+- **Vùng màu tay, chân** (anh chốt 17/12/2026: "tay chỉ chia ra màu quần áo với màu tay thôi ko cần mấy các vệt vệt vân vân ở tay"; "chân thì chia ra nếu mặc quần thì sẽ có màu quần và giày dép, nếu mặc váy thì màu váy rồi da chân xong đến giày dép"):
+  - Tay: đúng 2 vùng màu phẳng, màu tay áo và màu da. Không bo tay áo khác màu, không sọc, không vòng, không vân vải, không vệt nếp.
+  - Chân mặc quần: 2 vùng, màu quần và màu giày dép (đế, dây, sọc giày cùng màu giày). Mặc váy hoặc quần đùi: 3 vùng, váy (quần đùi), da chân, giày dép.
+  - Ranh giới giữa các vùng sắc, màu vùng này không chèn sang vùng kia.
+- **Màu không loang:** Base Color mỗi khối nối thẳng một màu (hoặc ảnh áo, ảnh mặt). Không AO, không Color Attribute, không Layer Weight/Fresnel/Pointiness/Bevel trộn vào màu khối. Chỗ tiếp giáp áo, quần, giày phải sắc như kênh mẫu, không vệt tối loang.
+- `mau-tap-2`: cờ `TAY_MOT_KHOI`, `CHAN_MOT_KHOI` (dong_co_tap2.py) tự duỗi khuỷu, gối mọi khung (dồn nửa góc khuỷu lên vai); khi đi chỉ đung đưa cả chân từ hông (biên độ ×0,65, không gập gối, thân giữ độ cao đều, KHÔNG bù độ cao theo pha bước và KHÔNG tự bắn tia chạm sàn từng khung, vì hai cách đó làm người nhún giật như lag); khi đứng mới bù phần chân ngắn lại sau khi duỗi gối; `EP_SAT_NGUOI = True` ép quần áo, giày vào khung khối, váy và vạt áo vào khung thân +4 mm (`VAY_DU`, để gấu váy thành nét), tóc giữ nguyên, bỏ cổ, đặt đáy đầu lên mặt thân và lún 1 cm (`DAU_CAM`, không hơn: lún sâu thì đầu "chèn vào áo"), gốc đầu dời xuống đáy đầu để cúi, ngửa không hở khe, mặt dán neo theo vật rỗng `<Đầu>_NeoMat` nên không trượt; `DUNG_IM_NHE = True` giảm cử động khi đứng im; `KHONG_AO = True` (lib/nhan_vat_cau40.py) bỏ nút AO gây loang; `KHONG_FAST_GI = True` tắt Fast GI của Eevee (Fast GI là thủ phạm vệt tối loang ở chân, chỗ giáp quần với giày và hai chân sát nhau, anh bắt lại 18/12); `MAU_PHANG_TAY_CHAN = True` gộp bo tay áo, sọc, vòng vào tay áo hoặc da, gấu quần vào quần, đế, dây giày vào giày, rồi làm phẳng các vật liệu đó (bỏ vân, gân, tán xạ dưới da).
+
+**Soi bằng số trước khi render** (`cong-cu/soi_khoi.py`, chạy thử: `blender -b --factory-startup -P cong-cu/soi_khoi.py -- --tu-thu`): ở **mọi khung** của góc (gối chỉ gập giữa bước), cẳng tay lệch bắp tay >2° báo `BE_TAY`, cẳng chân lệch đùi >2° báo `BE_CHAN`; vật liệu khối nhân vật có nút gây loang báo `LOANG`; tay, chân có vân, vệt, gân báo `VAN`; một tay quá 2 màu hoặc một chân quá 3 màu báo `NHIEU_MAU`; quần áo, váy, giày thò ra ngoài khối >0,5 cm báo `THUA`; đầu cách đỉnh thân >0,5 cm hoặc cổ còn hiện báo `CO_LO`; chỏm tóc lệch tâm đầu >4 cm hoặc hở khỏi đầu báo `TOC_BAY`; váy chia hai mảnh theo hai ống chân, hoặc màu váy vẽ lên khối chân, không phủ khe giữa hai chân báo `VAY_CHIA` (anh bắt tập 5, 18/12: "váy bị chia đôi"; váy phải là một khối riêng `<người>_Vay`); cảnh Eevee còn bật Fast GI báo `LOANG` (loang ở chân). Bộ máy `mau-tap-2` gọi sẵn trong `--soi`, in dòng `@@KHOI`. Chưa 0 dòng `@@KHOI` thì chưa gửi anh, chưa render. Sau khi duỗi tay chân, soi lại chạm sàn và xuyên (tay thẳng dễ xuyên đồ, chân thẳng dễ lún).
 
 ### Lỗi kỹ thuật đã gặp ở tập Cây Cầu (16/12/2026), đừng lặp lại
 

@@ -167,6 +167,7 @@ def _vai(nm, kieu, col, sc=10.0, dk=0.7, tone=0.25, bstr=0.25, rough=0.85, sheen
         b.inputs['Sheen Tint'].default_value = (1.0, 0.95, 0.88, 1)
         if coat:
             b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = 0.35
+    m["mau_goc"] = tuple(col)          # màu phẳng đại diện (mau_phang_tay_chan của bộ máy dùng)
     M[nm] = m
     if ao: NV.add_ao(m, ao)
     return m

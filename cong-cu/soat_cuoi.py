@@ -20,7 +20,9 @@ Ba bước:
   3) Kiểm bảng, chỉ gửi anh khi ĐẠT:
        python soat_cuoi.py kiem soat/bang-soat.md
      CHƯA ĐẠT khi còn ô trống, ô "x", hoặc mục cả video chưa đánh dấu [x]. In tóm tắt để gửi anh kèm ảnh.
-     Mục SO_NGUOI, SO_CHIACANH, SO_CHUYENDONG phải ghi điểm N/N đủ (vd "8/8"); ghi "7/8" hay không ghi số là CHƯA ĐẠT.
+     Nhật ký công cụ (bắt buộc, chứng minh đã chạy --soi cả tập, không soát bằng mắt thay):
+       python soat_cuoi.py log render/quay/soi.log --so-goc <tổng số góc>      -> ghi "sạch X/Y" vào SO_LOG
+     Mục SO_NGUOI, SO_CHIACANH, SO_CHUYENDONG, SO_LOG phải ghi điểm N/N đủ (vd "8/8"); ghi "7/8" hay không ghi số là CHƯA ĐẠT.
 
 Thêm lỗi mới: anh bắt được lỗi nào mà bảng không có cột/mục cho nó thì thêm vào LOI_GOC hoặc LOI_VIDEO
 dưới đây (kèm ngày, tập, lời anh) và vào SKILL.md, rồi soát lại cả tập theo cột mới.
@@ -31,30 +33,52 @@ import os, sys, json, re, subprocess
 LOI_GOC = [
     ("SAN", "chạm sàn", "người/vật lơ lửng, chân lún (cụt chân), ngồi nổi trên ghế, nằm nổi trên giường, đứng trên mặt nước, "
                          "ngập nước không đều giữa hai người (tập 5; Mẹ Cây Cầu)"),
-    ("XUYEN", "xuyên", "người xuyên người, tay xuyên cửa/tường/cột/đạo cụ, đồ cầm lún vào ngực (Cây Cầu)"),
+    ("XUYEN", "xuyên", "người xuyên người, tay xuyên cửa/tường/cột/đạo cụ, đồ cầm lún vào ngực (Cây Cầu); nằm xuyên võng, "
+                       "chân xuyên bụi cây/phao, cây xuyên cây, vật cảnh đâm vào nhau (tập 5, 18/12)"),
     ("CHE", "che", "người đang nói/làm việc chính bị người khác, cột, mái che; tay che mặt (Cây Cầu, tập 4)"),
     ("MAT", "mặt", "mặt quá nhỏ hoặc bị che, mặt phẳng không đọc được cảm xúc, mặt không hợp lời (tập 4, 17/12)"),
+    ("DOIMAT", "đổi mặt", "mặt thay một nhát như bóc mặt này dán mặt kia, xoay đầu để đổi mặt; mắt, lông mày nhảy khi nói; "
+                          "mặt đứng im sượng, lời có cảm xúc mà mặt không đổi (tập 5, 17–18/12: 'thấy cả m cắt ra thay vào', "
+                          "'biểu cảm bị sượng ... để sẵn mặt chỉ để im'; đo kèm soi_doi_mat.py)"),
+    ("KHOI", "khối", "lộ cổ/khe đầu-thân, váy/áo/giày thò ra ngoài khối, tóc bay như tóc giả, đứng im mà lắc lư; tay bẻ khuỷu, chân gập gối khi đi/ngồi, màu loang giữa áo/quần/giày (vệt tối chỗ giáp khối); tay quá 2 màu "
+                     "(tay áo + da) hoặc có vệt/vân; chân quá quần + giày (váy: váy + da + giày); váy bị chia đôi thành hai ống (tập 5, 18/12); "
+                     "Kênh mẫu: tay, chân một khối thẳng, màu phẳng (tập 5, 17/12; đo kèm soi_khoi.py)"),
     ("KHUNG", "khung", "đầu tràn mép, mép cắt ngang mắt/miệng, phụ đề đè lên mặt (Cây Cầu)"),
     ("THAN", "thân", "đầu rời thân, khe cổ lộ khi nghiêng/ngửa/cúi, thân tách khỏi chân, bộ phận rời, mất tay/chân "
                      "(tập 5: lọt cả bảng soát 17/12 -> đo thêm bằng soi_dau_than.py)"),
     ("TUTHE", "tư thế", "tư thế cứng/kỳ cục, đứng thẳng tay buông, chuyển động lố (nhảy, xoay vòng, vẫy), "
-                        "đồ của tư thế ngồi đi theo người đang đi ('sao đi lại có ghế')"),
+                        "đồ của tư thế ngồi đi theo người đang đi ('sao đi lại có ghế'); "
+                        "người giật/lag: vọt lên rồi rơi, nhún giật khi đi, nhảy cóc (tập 5 giây 15–17, 18/12; đo kèm soi_giat.py)"),
     ("MAY", "máy", "máy quay chui vào đá/tường/đồ/khói, vật sát ống kính nhòe thành cục (tập 4, tập 5)"),
     ("CHU", "chữ", "biển/chữ bị vật đâm xuyên hoặc che, chữ sai/không đọc được cỡ điện thoại, đồ của Kay không ghi tên Kay"),
-    ("KHOP", "khớp lời", "lời đang nói tới gì thì khung phải thấy cái đó (người, đạo cụ, con số, biển); không thiếu đạo cụ"),
+    ("KHOP", "khớp lời", "lời đang nói tới gì thì khung phải thấy cái đó (người, đạo cụ, con số, biển); không thiếu đạo cụ; "
+                         "lời nói cầm/giơ/mượn đồ thì đồ phải nằm trong tay; giơ tay mà tay không = cầm không khí "
+                         "(tập 5, 18/12: 'tay có cầm thước đâu', 'bạt đâu'; đo kèm soi_cam_do.py)"),
     ("LIENTUC", "liền mạch", "đạo cụ, áo, tóc, mũ, vị trí đổi vô lý so với góc trước; người/vật biến mất hay tự hiện"),
     ("SANG", "sáng", "góc tối, bệt màu, nhân vật chìm vào nền, da đỏ gay"),
 ]
 
 # mục cả video: (mã, nội dung, công cụ) — đánh [x] khi đã chạy và đạt, ghi số đo sau "— kết quả:"
 LOI_VIDEO = [
-    ("SO_XUYEN", "soi_xuyen 0 lỗi (hoặc ghi chấp nhận)", "--soi / soi_xuyen.py"),
+    ("SO_XUYEN", "soi_xuyen 0 lỗi @@SOI/@@XUYEN/@@XUYEN_CANH (hoặc ghi chấp nhận): soi mỗi 6 khung, cả chân, cả mặt đỡ "
+                 "(võng, phao, ghế) khi lún > 3 cm, vật cảnh xuyên nhau > 5 cm (lọt ở tập 5, 18/12)", "--soi / soi_xuyen.py"),
+    ("SO_DO", "soi_cam_do 0 lỗi DO_VANG/DO_ROI/TAY_KHONG/THIEU_DO: đồ lời kể nhắc có trong khung, đồ cầm nằm trong tay, "
+              "không giơ tay cầm không khí (lọt ở tập 5, 18/12)", "--soi / soi_cam_do.py"),
     ("SO_SAN", "soi_cham_san 0 lỗi LO_LUNG/CHIM (hoặc khai bay)", "--soi / soi_cham_san.py"),
     ("SO_DAU", "soi_dau_than 0 lỗi đầu rời thân (khe cổ ≤1,2 cm) ở 15/50/85% mọi góc, SAU lớp cử động (lọt ở tập 5, 17/12)",
      "--soi / soi_dau_than.py"),
+    ("SO_DOIMAT", "soi_doi_mat 0 lỗi LO/QUAY/DUNG/NHIEU ở TỪNG khung mọi góc: biểu cảm đổi ngay trong góc theo lời, "
+                  "chuyển dần qua khung ~, không xoay đầu, mặt to không đứng im quá 3 giây (tập 5, 17–18/12)", "--soi / soi_doi_mat.py"),
+    ("SO_KHOI", "soi_khoi 0 lỗi THUA/CO_LO/TOC_BAY/BE_TAY/BE_CHAN/LOANG/VAN/NHIEU_MAU/VAY_CHIA ở TỪNG khung mọi góc (tay, chân một khối, màu không loang; anh chốt 17/12)",
+     "--soi / soi_khoi.py"),
+    ("SO_GIAT", "soi_giat 0 lỗi VOT/NHAY_COC/RUNG ở TỪNG khung mọi góc, mọi nhân vật kể cả vai phụ (người vọt lên rồi rơi như lag, "
+                "nhún giật khi đi; lọt ở tập 5 giây 15–17, 18/12; góc nhảy/bay thật thì khai bay)", "--soi / soi_giat.py"),
     ("SO_KHUNGMAT", "soi_khung_mat 0 lỗi", "--khung-mat / soi_khung_mat.py"),
     ("SO_NGUOI", "do_nguoi_khung 4/4 ĐẠT", "do_nguoi_khung.py tong"),
     ("SO_CHIACANH", "soat_chia_canh 9/9 ĐẠT", "soat_chia_canh.py"),
+    ("SO_LOG", "nhật ký --soi của CẢ tập: số góc sạch / tổng số góc phải đủ (vd 102/102), chạy `soat_cuoi.py log <nhật ký> "
+               "--so-goc <tổng>`; chưa chạy công cụ thì không có nhật ký (bản Studio 18/12 chỉ soát 3 khung bằng mắt, lọt "
+               "lơ lửng, xuyên, loang)", "soat_cuoi.py log"),
     ("SO_CHUYENDONG", "do_chuyen_dong đủ 8/8 ĐẠT (chưa đủ thì KHÔNG gửi; tập 5 gửi khi 6/8)", "do_chuyen_dong.py"),
     ("SO_ANHMAU", "do_anh_mau --theo-giay: sáng, bão hòa, giây tối đạt", "do_anh_mau.py"),
     ("SO_BOICANH", "do_boi_canh: tương phản ≥0,20, chi tiết ≥0,21", "do_boi_canh.py"),
@@ -68,7 +92,7 @@ LOI_VIDEO = [
 
 # mục phải ghi điểm dạng N/N ở "— kết quả:" và phải đủ điểm (anh chốt chuyển động 8/8 ngày 17/12/2026).
 # Đánh [x] mà ghi "7/8" hay không ghi số thì kiem vẫn chặn.
-CAN_DU = ("SO_NGUOI", "SO_CHIACANH", "SO_CHUYENDONG")
+CAN_DU = ("SO_NGUOI", "SO_CHIACANH", "SO_CHUYENDONG", "SO_LOG")
 
 
 def _thieu_diem(m, kq):
@@ -190,6 +214,35 @@ def lap_bang(lich, ra):
     print(f"@@BANG {len(L)} góc × {len(LOI_GOC)} cột + {len(LOI_VIDEO)} mục cả video -> {ra}", flush=True)
 
 
+LOI_LOG = ("@@SOI ", "@@XUYEN ", "@@XUYEN_CANH ", "@@SAN ", "@@SAN6 ", "@@DAU ", "@@MAT ", "@@KHOI ", "@@GIAT ", "@@DO ",
+           "@@KM ", "@@LOI ")
+
+
+def doc_log(p, so_goc=0):
+    """đếm góc sạch trong nhật ký `--soi` (mau-tap-2: mỗi góc in @@NGUOI <góc> trước khi soi). Lỗi = mọi dòng @@SOI,
+    @@XUYEN, @@XUYEN_CANH, @@SAN, @@SAN6, @@DAU, @@MAT, @@KHOI, @@GIAT, @@DO, @@KM, @@LOI. In "sạch X/Y"."""
+    goc, ban, dem = [], set(), {}
+    xong = False
+    for d in open(p, encoding="utf-8", errors="replace"):
+        if d.startswith("@@NGUOI "):
+            goc.append(d.split()[1])
+        elif d.startswith("@@XONG"):
+            xong = True
+        else:
+            for t in LOI_LOG:
+                if d.startswith(t):
+                    ban.add(d.split()[1]); dem[t.strip()] = dem.get(t.strip(), 0) + 1
+    goc = list(dict.fromkeys(goc))
+    tong = max(len(goc), so_goc)
+    sach = len([g for g in goc if g not in ban])
+    ok = xong and tong > 0 and sach == tong
+    print(f"@@LOG {'ĐẠT' if ok else 'CHƯA ĐẠT'}: sạch {sach}/{tong} góc" + ("" if xong else " (nhật ký chưa chạy xong, thiếu @@XONG)")
+          + (f"; nhật ký mới có {len(goc)}/{so_goc} góc" if so_goc and len(goc) < so_goc else ""), flush=True)
+    for t, n in sorted(dem.items()):
+        print(f"@@LOG_LOI {t}: {n} dòng", flush=True)
+    return ok
+
+
 def kiem(p):
     goc, vid = _doc_bang(p)
     trong, loi, cn = [], [], []
@@ -272,7 +325,9 @@ if __name__ == "__main__":
         lay_anh(a[1], lay("--lich", "render/quay/lich.json"), lay("--ra", "soat"))
     elif a[0] == "bang":
         lap_bang(lay("--lich", "render/quay/lich.json"), lay("--ra", "soat/bang-soat.md"))
+    elif a[0] == "log":
+        sys.exit(0 if doc_log(a[1], int(lay("--so-goc", "0"))) else 1)
     elif a[0] == "kiem":
         sys.exit(0 if kiem(a[1]) else 1)
     else:
-        sys.exit("Lệnh: anh | bang | kiem | --tu-thu")
+        sys.exit("Lệnh: anh | bang | log | kiem | --tu-thu")
